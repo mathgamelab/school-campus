@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#142927">
+<title>가상 캠퍼스</title>
+<script>
+// 학교 정보와 좌표는 이곳에서 수정하세요. 모든 길이는 m 단위입니다.
+// 주소를 확인하기 전에는 예시 데이터를 그대로 둡니다.
+const DORMS_URL = '';
+const SITE = {
+  name: '가온별고등학교',
+  address: '가상 학교 예시, 주소 미확인',
+  note: '임시 배치, 현장 확인 전',
+  // 운동장과 도로 [중심 X, 중심 Y, 폭, 깊이]. 동쪽이 +X, 북쪽이 +Y입니다.
+  field: [-22, -12, 83, 46],
+  road: [0, -50, 158, 10],
+  // [동 이름, 중심 X, 중심 Y, 폭, 깊이, 높이, 층수, 자료 출처 또는 추정 상태]
+  blocks: [
+    ['본관', -20, 27, 84, 15, 16, 4, '가상 예시, 크기 추정'],
+    ['별관', 42, 19, 20, 37, 12, 3, '가상 예시, 크기 추정'],
+    ['강당', 43, -21, 27, 21, 10, 2, '가상 예시, 크기 추정']
+  ]
+};
+</script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow:hidden;background:#e5ece7;color:white;font:15px/1.35 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+body{--pane:rgba(21,34,35,.91);--line:#ffffff32;--ac:#ffe7af;--side:26px;--top:22px;--bottom:24px;user-select:none}
+[hidden]{display:none!important}
+#v{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#v:active{cursor:grabbing}
+header,footer{position:fixed;left:var(--side);right:var(--side);display:flex;pointer-events:none}
+header{top:var(--top);justify-content:space-between;align-items:center;gap:10px}
+footer{bottom:var(--bottom);flex-direction:column;align-items:center;gap:10px}
+header>*,footer>*,dialog,#mini,#restore{background:var(--pane);border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 20px #11222220;pointer-events:auto}
+button,select{font:inherit;letter-spacing:-.015em;cursor:pointer;min-height:44px;min-width:44px;color:inherit;border:0;background:none;padding:6px 13px;border-radius:10px;touch-action:manipulation}
+button,.tools,nav{display:flex;align-items:center}
+button{justify-content:center;gap:7px;white-space:nowrap;font-weight:550}
+button:hover,select:hover{background:#ffffff20}
+button[aria-pressed=true]{background:var(--ac);color:#1d302b}
+:focus-visible{outline:2px solid #ffb75f;outline-offset:2px}
+select{padding:6px 4px;max-width:145px}
+option{background:#152223;color:white}
+svg{stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none;width:19px;height:19px;flex:none}
+#brand{background:var(--pane);border:1px solid var(--line);border-radius:15px;padding:11px 17px;gap:13px;text-align:left;min-width:0}
+#brand:hover,#brand:focus-visible{background:#203e39;border-color:#ffe7af80}
+#brand svg{width:27px;height:27px;color:var(--ac)}
+#brand span{min-width:0}
+#brand b,small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#brand b{font-size:17px;letter-spacing:-.025em}
+small{font-size:12px;color:#d3e2da;font-weight:450;margin-top:2px}
+nav,.tools{padding:5px;gap:3px;max-width:100%}
+.tools{flex:none;font-size:14px}
+.tools button{padding:0}
+#light{color:var(--ac)}
+#light span{padding-right:10px}
+#season{font-weight:600}
+nav button{padding:8px 18px}
+#pick{color:var(--ac)}
+#info{font-size:13px;line-height:1.5;text-align:center;max-width:min(560px,100%);padding:8px 16px;background:#172926e8;word-break:keep-all;overflow-wrap:anywhere}
+#mini{position:fixed;bottom:var(--bottom);right:var(--side);width:154px;height:154px;pointer-events:none}
+#restore{position:fixed;right:14px;bottom:12px;padding:0;opacity:.65}
+.clean :is(header,footer,#mini){display:none}
+dialog{color:white;width:min(408px,92vw);padding:20px 24px;background:#142725;word-break:keep-all;overflow-wrap:anywhere;user-select:text;max-height:90dvh}
+dialog::backdrop{background:#0b201f75}
+dialog h2{font-size:19px;margin:0;display:flex;gap:8px;align-items:center;justify-content:space-between}
+dialog button{margin:-5px -9px -5px 0;padding:0}
+dialog p{color:#d6e3dc;line-height:1.65;margin:12px 0}
+dialog #addr{font-size:13px;color:#bdd3ca}
+.credit{padding-top:15px;border-top:1px solid var(--line);margin-top:16px;margin-bottom:0;color:var(--ac);font-size:14px;font-weight:650}
+a{display:inline-block;color:var(--ac);margin-top:14px;text-underline-offset:4px}
+#settings{display:contents}
+#menu{display:none}
+@media(max-width:930px),(pointer:coarse) and (max-width:1366px){
+ body{--side:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));--top:max(10px,env(safe-area-inset-top));--bottom:max(10px,env(safe-area-inset-bottom));--pane:rgba(16,36,35,.93)}
+ header{align-items:flex-start;gap:6px;z-index:2}
+ #brand{padding:6px 10px;gap:7px;min-height:48px}
+ #brand b{font-size:clamp(13px,3.8vw,16px)}
+ #brand svg{width:21px;height:21px}
+ small{font-size:11px}
+ .tools{padding:1px 3px}
+ #menu{display:flex}
+ #light span,#settings{display:none}
+ #settings.open{display:flex;position:absolute;right:0;top:55px;background:#142927;padding:6px;gap:3px;border-radius:15px;box-shadow:0 5px 20px #11222233}
+ #menu[aria-expanded=true]{color:#173530;background:var(--ac)}
+ nav{justify-content:space-around;width:min(100%,465px);gap:1px;padding:4px}
+ nav button{flex-direction:column;gap:3px;min-height:54px;font-size:12px;padding:4px 6px;flex:1}
+ #pick{font-size:13px;max-width:26vw}
+ #info{font-size:12px;padding:6px 12px}
+ #mini{width:clamp(96px,25vw,136px);height:clamp(96px,25vw,136px);bottom:auto;top:calc(var(--top) + 58px)}
+ body:has(#settings.open) #mini{visibility:hidden}
+ footer{gap:7px}
+}
+@media(max-height:500px){
+ #mini{display:none}
+ #info{display:none}
+ body.chosen #info{display:block;max-width:37vw;max-height:76px;overflow:auto}
+ footer{flex-direction:row;justify-content:center}
+ nav{width:min(100%,410px)}
+ nav button{flex-direction:row;min-height:44px}
+}
+@media(max-height:500px) and (max-width:620px){
+ footer{flex-direction:column}
+ body.chosen #info{max-width:100%;max-height:50px;overflow-y:auto}
+ nav button svg{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="v" aria-label="학교 외관 모형"></canvas>
+<canvas id="mini" width="320" height="320" aria-label="학교 배치와 바라보는 방향"></canvas>
+<header>
+<button id="brand" aria-haspopup="dialog" aria-controls="about">
+ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20M3 21V9l5 2M21 21V9l-5 2M7 21V7l5-4 5 4v14M10 21v-6h4v6"/><circle cx="12" cy="9" r="1.5"/></svg>
+ <span><b id="name"></b><small id="note"></small></span>
+</button>
+<div class="tools">
+ <button id="light" aria-label="낮과 밤 전환"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="sun" d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg><span>낮</span></button>
+ <button id="menu" aria-label="보기 설정" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button>
+ <div id="settings">
+  <select id="season" aria-label="계절"><option>봄</option><option selected>여름</option><option>가을</option><option>겨울</option></select>
+  <button id="out" aria-label="축소" title="축소"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+  <button id="in" aria-label="확대" title="확대"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+  <button id="clean" aria-label="화면 정리" title="화면 정리 (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg></button>
+ </div>
+</div>
+</header>
+<footer>
+<output id="info"></output>
+<nav aria-label="학교 둘러보기">
+ <button id="all"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8ZM2 13l10 5 10-5M2 17l10 5 10-5"/></svg>전체 보기</button>
+ <select id="pick" aria-label="건물 선택"><option>건물 선택</option></select>
+ <button id="fly"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play" d="M6 4v16l14-8Z"/></svg><span>자동 비행</span></button>
+ <button id="reset" aria-label="처음 위치로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1.5 7"/></svg>초기화</button>
+</nav>
+</footer>
+<button id="restore" hidden aria-label="조작 버튼 표시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6M9 21v-6H3"/></svg></button>
+<dialog id="about" aria-labelledby="heading">
+ <h2><span id="heading"></span><button id="close" autofocus aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></h2>
+ <p id="addr"></p>
+ <p>화면을 돌려 학교를 둘러보세요. 건물을 누르면 층수와 높이를 확인할 수 있습니다. 오른쪽 위에서 계절과 낮밤을 바꿔 보세요.</p>
+ <p>창문과 출입구, 조경과 지붕은 예시입니다. 실제 모습과 다를 수 있습니다.</p>
+ <p class="credit">템플릿 © @행복한윤쌤</p>
+ <a id="guide" target="_blank" rel="noopener noreferrer" hidden>도름스 프롬프트와 제작기 ↗</a>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const v=$('v'), g=v.getContext('2d'), map=$('mini').getContext('2d');
+const {name:school,address,note,blocks,field,road}=SITE, pick=$('pick');
+$('heading').textContent=$('name').textContent=document.title=school+' 가상 캠퍼스';
+$('addr').textContent=[address,note].filter(Boolean).join(' / ');
+$('note').textContent=note;
+const valid=u=>{
+  try{
+    const q=new URL(u);
+    return q.protocol==='https:'&&!q.username&&!q.password;
+  }catch{return false}
+};
+if(valid(DORMS_URL)){
+  $('guide').href=DORMS_URL; $('guide').hidden=false;
+}
+blocks.forEach(([name])=>pick.add(new Option(name)));
+let yaw=.49, tilt=.72, zoom=1, night=false, fly=false, target, hits=[];
+let frame, prev;
+const clamp=(v,l,h)=>Math.min(h,Math.max(l,v));
+const range=[field,road,...blocks.map(b=>b.slice(1,5))];
+const minX=Math.min(...range.map(([x,y,w])=>x-w/2))-5;
+const maxX=Math.max(...range.map(([x,y,w])=>x+w/2))+5;
+const minY=Math.min(...range.map(([x,y,w,h])=>y-h/2))-3;
+const maxY=Math.max(...range.map(([x,y,w,h])=>y+h/2))+11;
+const spanX=maxX-minX, spanY=maxY-minY,centerX=(minX+maxX)/2,centerY=(minY+maxY)/2;
+const diagonal=Math.hypot(spanX,spanY);
+const [rx,ry,rw,rt]=road;
+const gate=rx+rw*.155;
+const [fx,fy,fw,ft]=field;
+const trees=[];
+function plant(x,y){
+  if(range.some(([i,j,w,h])=>Math.abs(i-x)<w/2+2.5&&Math.abs(j-y)<h/2+2.5))return;
+  trees.push(['',x,y,3.2+.6*Math.cos(x*.23+y*.7)]);
+}
+for(let i=minX+7;i<maxX-4;i+=Math.max(7.5,spanX/34)){
+  if(Math.abs(i-gate)>7)plant(i,ry+rt/2+4.4);
+  plant(i,maxY-4.5);
+}
+for(let side of [minX+4.2,maxX-4.2]){
+  for(let j=minY+9;j<maxY-9;j+=Math.max(8,spanY/27))plant(side,j);
+}
+function drawMap(){
+  if(!$('mini').offsetWidth)return;
+  const sc=266/Math.max(spanX,spanY);
+  map.setTransform(1,0,0,1,0,0);
+  map.fillStyle='#1a312f';map.fillRect(0,0,320,320);
+  map.save();map.translate(160,164);map.scale(sc,-sc);map.translate(-centerX,-centerY);
+  function box(f,x,y,w,h){
+    map.fillStyle=f;map.fillRect(x-w/2,y-h/2,w,h);
+  }
+  box('#547c66',centerX,centerY,spanX,spanY);
+  box('#9da79c',...road);
+  box('#b18671',...field);
+  box('#7ba578',fx,fy,fw*.9,ft*.8);
+  for(const B of blocks)box(target===B?'#ffd180':'#ece6cf',...B.slice(1,5));
+  map.restore();
+  map.textAlign='center';map.textBaseline='middle';map.font='bold 19px system-ui';
+  for(const B of blocks){
+    const t=B[0];const x=160+(B[1]-centerX)*sc,y=164-(B[2]-centerY)*sc;
+    map.lineWidth=5;map.strokeStyle='#193631';map.strokeText(t,x,y,112);
+    map.fillStyle='#fff';map.fillText(t,x,y,112);
+  }
+  map.fillStyle='#d5e3d9';map.fillText('N',160,20);
+  map.save();map.translate(160,164);map.rotate(-yaw);
+  map.beginPath();map.moveTo(0,123);map.lineTo(-12,146);map.lineTo(0,142);
+  map.lineTo(12,146);map.closePath();
+  map.fillStyle='#ffe7af';map.fill();map.restore();
+}
+function draw(){
+  const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio,2);
+  const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.sin(tilt),b=Math.cos(tilt);
+  const k=zoom*Math.min(w/(diagonal*1.055),Math.max(70,h-(h<500?78:165))/(diagonal*.71));
+  const X=target?.[1]??centerX,Y=target?.[2]??centerY;
+  const P=(x,y,z=0)=>[w/2+((x-X)*c+(y-Y)*s)*k,
+    h*.49+(((x-X)*s-(y-Y)*c)*a-b*(z-(target?.[5]||0)*.45))*k];
+  const color=(day,dark)=>night?dark:day;
+  const rect=(f,...r)=>{g.fillStyle=f;g.fillRect(...r)};
+  const season=$('season').selectedIndex, snow=season===3;
+  g.setTransform(d,0,0,d,0,0); hits=[];
+  const sky=g.createLinearGradient(0,0,0,h);
+  sky.addColorStop(0,color('#b3d1d4','#172935'));
+  sky.addColorStop(.8,color('#f5f2e4','#455562'));rect(sky,0,0,w,h);
+  g.save();g.translate(...P(0,0));g.transform(k*c,k*s*a,k*s,-k*c*a,0,0);
+  const pad=(f,x,y,u,t)=>rect(f,x-u/2,y-t/2,u,t);
+  function round(f,x,y,u,t,r){
+    g.beginPath();g.roundRect(x-u/2,y-t/2,u,t,r);g.fillStyle=f;g.fill();
+  }
+  for(let j=3;j>0;j--)round('#1a3c3710',centerX+2,centerY-4,spanX+4*j,spanY+4*j,3+j);
+  for(let j=4;j>=1;j--)round(color('#5a7562','#203839'),centerX-j*.42*s,centerY-j*.42*c,spanX,spanY,2);
+  round(color(['#b7ce90','#93b672','#b1ae73','#e6ece7'][season],snow?'#799094':'#466152'),centerX,centerY,spanX,spanY,2);
+  round(color(snow?'#f2f4f0':'#dfd7c6','#697470'),centerX,centerY,spanX-16,spanY-19,3.5);
+  pad(color('#777e7a','#343d48'),...road);
+  for(let i=rx-rw/2;i<rx+rw/2-4;i+=7)rect('#f7eabc',i,ry,4,.4);
+  for(const sign of [-1,1])pad('#ffedb780',rx,ry+sign*rt*.43,rw,.28);
+  pad(color('#f5ecd7','#7b8b88'),gate,ry+rt/2+6,9,12);
+  for(let j=-3;j<=3;j++)pad('#ffffffcc',gate+j,ry,.6,rt*.78);
+  const r=Math.min(fw,ft)/2;
+  for(let j=0;j<6;j++){
+    const m=r*j*.045;
+    round(j===5?color(snow?'#d2dfd4':'#6ca26d','#386254'):color('#c87359','#784b42'),
+       fx,fy,fw-2*m,ft-2*m,r-m);
+    g.strokeStyle='#ffffffb0';g.lineWidth=.22;g.stroke();
+  }
+  const W=fw*.64,H=ft*.57;
+  for(let i=0;i<8;i+=2)rect('#ffffff15',fx-W/2+W*i/8,fy-H/2,W/8,H);
+  g.strokeRect(fx-W/2,fy-H/2,W,H);pad('#ffffffbf',fx,fy,.24,H);
+  for(const sign of [-1,1])g.strokeRect(fx+sign*W/2,fy-H*.24,-sign*W*.12,H*.48);
+  g.beginPath();g.arc(fx,fy,r*.21,0,7);g.stroke();
+  for(const [,x,y,w,t,h] of blocks){
+    pad('#1e352f25',x+h*.22,y-h*.18,w+h*.44,t+h*.36);
+    pad('#1f2e351f',x,y,w+1.5,t+1.5);
+  }
+  for(const [,x,y,u] of trees){
+    g.fillStyle='#1b342f32';g.beginPath();g.ellipse(x+1.6,y-1,u*1.14,u*.92,0,0,7);g.fill();
+  }
+  g.restore();
+  const depth=([,x,y])=>y*c-x*s;
+  for(const B of blocks.concat(trees).sort((l,r)=>depth(r)-depth(l))){
+    const [name,x,y,u,t,H,n]=B;
+    if(!name){
+      const [l,m]=P(x,y,4.2);
+      rect('#5a4434',l-.4*k,m,.8*k,4.2*k*b);
+      const f=['#f2bbc3','#548953','#bd652e','#8aa3a2'][season];
+      const light=['#ffcfd1','#83ac55','#edab41','#eff1ed'][season];
+      for(const [fill,r,j] of [['#354e41',1,0],[Math.sin(x+y)>0?f:light,.92,-.10],[light,.62,-.34]]){
+        g.fillStyle=color(fill,j?'#365749':'#1a3832');
+        g.beginPath();g.arc(l+j*k*u,m+j*k*u,k*u*r,0,7);g.fill();
+      }
+      continue;
+    }
+    const corners=[[-u,-t],[u,-t],[u,t],[-u,t]].map(([i,j])=>[x+i/2,y+j/2]);
+    const face=(poly,f)=>{
+      const path=new Path2D();
+      poly.forEach(p=>path.lineTo(...p));path.closePath();
+      hits.push([path,B]);g.fillStyle=f;g.fill(path);
+    };
+    const top=corners.map(p=>P(...p,H)),base=corners.map(p=>P(...p));
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4,[l,m]=base[i],len=i%2?t:u,dx=base[j][0]-l;
+      if(dx<=0)continue;
+      face([base[i],base[j],top[j],top[i]],color(i%2?'#985743':'#bd7251','#514344'));
+      g.save();g.transform(dx/len,(base[j][1]-m)/len,0,-k*b,l,m);
+      rect(color('#f3e8cf','#847c68'),0,H-.45,len,.45);
+      const cols=Math.max(1,Math.floor(len/3)),cw=len/cols,ch=H/n;
+      for(let z=0;z<n;z++)for(let q=0;q<cols;q++){
+        const door=!i&&!z&&q===Math.floor(cols/2);
+        const bottom=door?0:(z+.28)*ch,ht=ch*(door ? .88 : .49);
+        rect(color('#e7dfcb','#938365'),q*cw+.18,bottom-.08,cw-.36,ht+.16);
+        rect(door?'#224456':color(i%2?'#567985':'#91bbc8','#ffda87'),q*cw+.3,bottom,cw-.6,ht);
+        if(door)rect('#efe8d2',q*cw-.5,ch*.83,cw+1,.4);
+        else rect('#263b4460',q*cw+cw/2,bottom,.15,ht);
+      }
+      g.restore();
+    }
+    face(top,target===B?'#ffe7af':color('#f8f3de','#829195'));
+    g.save();g.translate(...P(x,y,H));g.transform(c*k,s*a*k,s*k,-c*a*k,0,0);
+    pad(color(snow?'#f6f7f1':'#ddd8c7','#677584'),0,0,u*.92,t*.88);
+    pad(color('#486570','#354156'),0,0,u*.52,t*.34);
+    for(let i=-2;i<=2;i++)pad('#c2d3d9',i*u*.09,0,.2,t*.34);
+    g.restore();
+  }
+  drawMap();
+}
+function mode(){
+  $('all').setAttribute('aria-pressed',!target&&!fly);
+  $('fly').setAttribute('aria-pressed',fly);
+  $('fly').querySelector('span').textContent=fly?'비행 정지':'자동 비행';
+  $('play').setAttribute('d',fly?'M8 4v16 M16 4v16':'M6 4v16l14-8Z');
+}
+function settings(open=false){
+  $('settings').classList.toggle('open',open);
+  $('menu').setAttribute('aria-expanded',open);
+}
+function clean(active){
+  settings();document.body.classList.toggle('clean',active);
+  $('restore').hidden=!active;
+  if(!active)drawMap();
+}
+function stop(){
+  fly=false;cancelAnimationFrame(frame);mode();
+}
+function tick(t){
+  if(!fly)return;
+  yaw+=Math.min(50,t-prev)*.00025;prev=t;draw();frame=requestAnimationFrame(tick);
+}
+function select(B){
+  target=B;stop();settings();
+  zoom=B?clamp(diagonal*.65/Math.max(B[3],B[4],B[5]),1,3):1;
+  pick.selectedIndex=blocks.indexOf(B)+1;
+  document.body.classList.toggle('chosen',Boolean(B));
+  $('info').textContent=B?[B[0],B[6]+'층',B[5]+'m',B[7],note].filter(Boolean).join(' / '):
+    matchMedia('(pointer:coarse)').matches?'한 손가락으로 회전하고 두 손가락으로 확대하세요':'드래그로 회전하고 휠로 확대하세요. 건물을 누르면 정보가 열립니다.';
+  draw();
+}
+$('fly').onclick=()=>{
+  if(fly)return stop();
+  fly=true;mode();prev=performance.now();frame=requestAnimationFrame(tick);
+};
+$('brand').onclick=()=>{stop();settings();$('about').showModal()};
+$('close').onclick=()=>$('about').close();
+$('about').onclose=()=>$('brand').focus();
+$('menu').onclick=()=>settings(!$('settings').classList.contains('open'));
+$('clean').onclick=()=>{clean(true);$('restore').focus()};
+$('restore').onclick=()=>clean(false);
+$('season').onchange=()=>{settings();draw()};
+pick.onchange=()=>select(blocks[pick.selectedIndex-1]);
+$('all').onclick=()=>select();
+$('reset').onclick=()=>{yaw=.49;tilt=.72;select()};
+const sun=$('sun').getAttribute('d');
+$('light').onclick=()=>{
+  night=!night;$('light').querySelector('span').textContent=night?'밤':'낮';
+  $('sun').setAttribute('d',night?'M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z':sun);
+  draw();
+};
+function scale(f){zoom=clamp(zoom*f,.6,5);draw()}
+$('in').onclick=()=>scale(1.2);$('out').onclick=()=>scale(1/1.2);
+v.onwheel=e=>{e.preventDefault();stop();scale(Math.exp(-e.deltaY*.0015))};
+const fingers=new Map(),dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+const pos=e=>[e.clientX,e.clientY];
+let start;
+v.onpointerdown=e=>{
+  v.setPointerCapture(e.pointerId);fingers.set(e.pointerId,pos(e));
+  start=fingers.size===1?pos(e):null;stop();settings();
+};
+v.onpointermove=e=>{
+  const old=fingers.get(e.pointerId);if(!old)return;
+  const d=fingers.size===2?dist(...fingers.values()):0,p=pos(e);
+  if(start&&dist(p,start)>5)start=null;
+  fingers.set(e.pointerId,p);
+  if(d)scale(dist(...fingers.values())/d);
+  else if(!start){
+    yaw+=(p[0]-old[0])*.008;
+    tilt=clamp(tilt+(p[1]-old[1])*.006,.26,1.45);draw();
+  }
+};
+v.onpointerup=e=>{
+  if(start&&dist(start,pos(e))<6){
+    const pt=pos(e).map(n=>n*Math.min(devicePixelRatio,2));
+    const B=hits.slice().reverse().find(([p])=>g.isPointInPath(p,...pt));
+    select(B?.[1]);
+  }
+  fingers.delete(e.pointerId);start=null;
+};
+v.onlostpointercapture=v.onpointercancel=e=>{fingers.delete(e.pointerId);start=null};
+window.onkeydown=e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||$('about').open)return;
+  if(e.code==='KeyH'){clean($('restore').hidden);return}
+  if(e.code==='KeyR'){$('reset').click();return}
+  if(e.key==='Escape'){settings();clean(false);stop();return}
+  if(e.target.tagName==='SELECT')return;
+  if(e.key==='+'||e.key==='=')return scale(1.2);
+  if(e.key==='-')return scale(1/1.2);
+  if(!e.key.startsWith('Arrow'))return;
+  e.preventDefault();stop();
+  yaw+=e.key==='ArrowLeft'?-.08:e.key==='ArrowRight' ? .08 : 0;
+  tilt=clamp(tilt+(e.key==='ArrowDown' ? .05 : e.key==='ArrowUp' ? -.05 : 0),.26,1.45);
+  draw();
+};
+window.onresize=()=>{
+  const d=Math.min(devicePixelRatio,2);
+  v.width=innerWidth*d;v.height=innerHeight*d;settings();draw();
+};
+window.onresize();select();
+</script>
+</body>
+</html>
