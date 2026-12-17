@@ -1,6 +1,16 @@
 # 우리 학교 가상 캠퍼스 만들기
 
-선생님과 학생회가 함께 만드는 3D 학교 안내 앱입니다. 해밀고 가상 캠퍼스의 화면과 조작 방식을 담았습니다.
+<a href="School_Campus_Teachers_Guide.pdf"><img align="right" src="docs/guide-cover.jpg" width="126" alt="우리 학교 가상 캠퍼스 만들기 교사용 안내서 표지"></a>
+
+### [교사용 책자 PDF 다운로드](https://github.com/mathgamelab/school-campus/raw/refs/heads/main/School_Campus_Teachers_Guide.pdf)
+
+**32쪽, 6.8MB**　[GitHub에서 바로 읽기](School_Campus_Teachers_Guide.pdf)
+
+해밀고 제작 사례를 따라 첫 모형을 만들고 학생회와 함께 다듬어 보세요. 수업에 바로 쓸 수 있는 기록지와 ChatGPT Sites 배포 방법을 담았습니다.
+
+<br clear="right">
+
+## 제작 시작하기
 
 **링크를 열어 볼 수 있는 AI의 새 대화에 아래 주소 한 줄을 보내세요.**
 
