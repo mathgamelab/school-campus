@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-names = ['AGENTS.md', 'docs/fieldwork.md', 'docs/council.md', 'docs/interface.md', 'docs/production.md']
+names = ['AGENTS.md', 'docs/fieldwork.md', 'docs/council.md', 'docs/interface.md', 'docs/production.md', 'docs/sites.md']
 parts = ['# 우리 학교 가상 캠퍼스 만들기', '템플릿 © @행복한윤쌤', '공식 저장소 https://github.com/mathgamelab/school-campus', '이 파일에는 제작 순서와 기본 앱 전체가 들어 있습니다. 학교명을 확인하는 대화부터 시작하세요.']
 for name in names:
     s = (root/name).read_text(encoding='utf-8')

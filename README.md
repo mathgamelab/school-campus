@@ -22,6 +22,16 @@ https://github.com/mathgamelab/school-campus
 
 링크를 읽지 못하거나 요약만 나오는 환경에서는 [시작 자료 한 파일](https://raw.githubusercontent.com/mathgamelab/school-campus/main/START.md)을 저장해 새 대화에 첨부하고 “이 자료로 우리 학교 가상 캠퍼스 제작을 시작해 줘”라고 요청하세요. 지침과 예제 코드가 한 파일에 들어 있습니다.
 
+## 학교 앱은 ChatGPT Sites에 배포합니다
+
+외관을 확인한 뒤, 학교에서 웹 배포를 허락한 자료만 준비하세요. ChatGPT에 다음과 같이 요청하면 됩니다.
+
+> @Sites 우리 학교 가상 캠퍼스의 외관만 새 사이트에 비공개로 배포해 줘. 학교 소개와 템플릿 © @행복한윤쌤 표시는 유지해 줘. 실내 자료와 다운로드 기능은 제외하고 배포 주소와 현재 공유 범위를 알려 줘.
+
+학교에서 승인한 공개 범위로 공유 설정을 바꾼 뒤, 학생에게는 사이트의 **Copy link**로 복사한 주소를 전하세요. GitHub 링크는 선생님이 제작을 시작할 때 쓰는 주소입니다.
+
+[ChatGPT Sites로 배포하고 공유하는 방법 읽기](docs/sites.md)
+
 ## 제작 자료
 
 | 필요한 작업 | 열어 볼 파일 |
@@ -30,6 +40,7 @@ https://github.com/mathgamelab/school-campus
 | 현장 조사, 외관, 층별 실내 | [사진과 동선](docs/fieldwork.md) |
 | PC와 휴대폰 화면 | [템플릿 설명](docs/interface.md) |
 | 조명과 계절, 렌더링, 공개 범위 | [제작과 검수](docs/production.md) |
+| 학교 사이트 배포와 링크 공유 | [ChatGPT Sites 교사용 안내](docs/sites.md) |
 | 학생회와 한 학기 운영하기 | [기획 회의와 기록지](docs/council.md) |
 | 연습용 외관 | [오프라인 HTML 원본](template/index.html) |
 
