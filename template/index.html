@@ -164,7 +164,7 @@ if(valid(DORMS_URL)){
 }
 blocks.forEach(([name])=>pick.add(new Option(name)));
 let yaw=.49, tilt=.72, zoom=1, night=false, fly=false, target, hits=[];
-let frame, prev;
+let frame, prev, panX=0, panY=0, panZ=0;
 const clamp=(v,l,h)=>Math.min(h,Math.max(l,v));
 const range=[field,road,...blocks.map(b=>b.slice(1,5))];
 const minX=Math.min(...range.map(([x,y,w])=>x-w/2))-5;
@@ -215,13 +215,24 @@ function drawMap(){
   map.lineTo(12,146);map.closePath();
   map.fillStyle='#ffe7af';map.fill();map.restore();
 }
+function viewScale(w=innerWidth,h=innerHeight){
+  return zoom*Math.min(w/(diagonal*1.055),Math.max(70,h-(h<500?78:165))/(diagonal*.71));
+}
+function focusPoint(){
+  return [(target?.[1]??centerX)+panX,(target?.[2]??centerY)+panY,(target?.[5]||0)*.45+panZ];
+}
+function pan(dx,dy){
+  const k=viewScale(),c=Math.cos(yaw),s=Math.sin(yaw),vertical=dy/Math.sin(tilt);
+  panX-=(c*dx+s*vertical)/k;
+  panY-=(s*dx-c*vertical)/k;
+  draw();
+}
 function draw(){
   const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio,2);
   const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.sin(tilt),b=Math.cos(tilt);
-  const k=zoom*Math.min(w/(diagonal*1.055),Math.max(70,h-(h<500?78:165))/(diagonal*.71));
-  const X=target?.[1]??centerX,Y=target?.[2]??centerY;
+  const k=viewScale(w,h),[X,Y,Z]=focusPoint();
   const P=(x,y,z=0)=>[w/2+((x-X)*c+(y-Y)*s)*k,
-    h*.49+(((x-X)*s-(y-Y)*c)*a-b*(z-(target?.[5]||0)*.45))*k];
+    h*.5+(((x-X)*s-(y-Y)*c)*a-b*(z-Z))*k];
   const color=(day,dark)=>night?dark:day;
   const rect=(f,...r)=>{g.fillStyle=f;g.fillRect(...r)};
   const season=$('season').selectedIndex, snow=season===3;
@@ -333,12 +344,12 @@ function tick(t){
   yaw+=Math.min(50,t-prev)*.00025;prev=t;draw();frame=requestAnimationFrame(tick);
 }
 function select(B){
-  target=B;stop();settings();
+  target=B;panX=panY=panZ=0;stop();settings();
   zoom=B?clamp(diagonal*.65/Math.max(B[3],B[4],B[5]),1,3):1;
   pick.selectedIndex=blocks.indexOf(B)+1;
   document.body.classList.toggle('chosen',Boolean(B));
   $('info').textContent=B?[B[0],B[6]+'층',B[5]+'m',B[7],note].filter(Boolean).join(' / '):
-    matchMedia('(pointer:coarse)').matches?'한 손가락으로 회전하고 두 손가락으로 확대하세요':'드래그로 회전하고 휠로 확대하세요. 건물을 누르면 정보가 열립니다.';
+    matchMedia('(pointer:coarse)').matches?'한 손가락으로 회전하고 두 손가락으로 이동하거나 확대하세요':'드래그로 회전하고 Shift를 누른 채 드래그하면 이동합니다. 휠로 확대하세요.';
   draw();
 }
 $('fly').onclick=()=>{
@@ -376,7 +387,11 @@ v.onpointermove=e=>{
   const d=fingers.size===2?dist(...fingers.values()):0,p=pos(e);
   if(start&&dist(p,start)>5)start=null;
   fingers.set(e.pointerId,p);
-  if(d)scale(dist(...fingers.values())/d);
+  if(d){
+    scale(dist(...fingers.values())/d);
+    pan((p[0]-old[0])/2,(p[1]-old[1])/2);
+  }
+  else if(!start&&e.shiftKey)pan(p[0]-old[0],p[1]-old[1]);
   else if(!start){
     yaw+=(p[0]-old[0])*.008;
     tilt=clamp(tilt+(p[1]-old[1])*.006,.26,1.45);draw();
@@ -392,7 +407,8 @@ v.onpointerup=e=>{
 };
 v.onlostpointercapture=v.onpointercancel=e=>{fingers.delete(e.pointerId);start=null};
 window.onkeydown=e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey||$('about').open)return;
+  if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||v.inert||
+     e.target.matches('input,textarea,[contenteditable]'))return;
   if(e.code==='KeyH'){clean($('restore').hidden);return}
   if(e.code==='KeyR'){$('reset').click();return}
   if(e.key==='Escape'){settings();clean(false);stop();return}
@@ -401,6 +417,8 @@ window.onkeydown=e=>{
   if(e.key==='-')return scale(1/1.2);
   if(!e.key.startsWith('Arrow'))return;
   e.preventDefault();stop();
+  if(e.shiftKey)return pan(e.key==='ArrowLeft'?30:e.key==='ArrowRight'?-30:0,
+    e.key==='ArrowDown'?-30:e.key==='ArrowUp'?30:0);
   yaw+=e.key==='ArrowLeft'?-.08:e.key==='ArrowRight' ? .08 : 0;
   tilt=clamp(tilt+(e.key==='ArrowDown' ? .05 : e.key==='ArrowUp' ? -.05 : 0),.26,1.45);
   draw();
@@ -411,5 +429,342 @@ window.onresize=()=>{
 };
 window.onresize();select();
 </script>
+<!-- LOCAL_BEGIN -->
+<style>
+#photoDesk{position:fixed;left:var(--side);top:calc(var(--top) + 76px);font-size:14px;max-width:calc(100vw - 2 * var(--side));z-index:3}
+#photoToggle,#photoPanel{background:var(--pane);border:1px solid var(--line);box-shadow:0 4px 20px #11222220;border-radius:15px}
+#photoToggle{color:var(--ac)}
+#photoToggle[aria-expanded=true]{background:var(--ac);color:#142725}
+#photoPanel{background:#142725f7;padding:16px;width:min(324px,100%);margin-top:8px;max-height:calc(100dvh - var(--top) - 150px);overflow:auto;overscroll-behavior:contain;user-select:text;word-break:keep-all;overflow-wrap:anywhere}
+#photoPanel label,#photoPanel input,#photoPanel output{display:block;width:100%}
+#photoPanel label,#photoPanel p{margin:10px 0}
+#photoPanel input{font:inherit;margin-top:5px;padding:9px 8px;color:white;border:1px solid var(--line);background:#ffffff0d;border-radius:8px;min-height:42px}
+#photoPanel input::placeholder{color:#b5c6bf}
+#photoPanel input::file-selector-button{border:0;border-radius:6px;background:#d4ebe0;color:#142725;padding:5px 9px;cursor:pointer;margin-right:7px}
+#photoPanel :is(p,small){color:#c3d8cf;line-height:1.5;white-space:normal;font-size:13px}
+#photoPanel button{background:#ffffff14;flex:1;padding:6px 10px}
+#photoPanel button:disabled{opacity:.5;cursor:default}
+#photoPanel button:not(:disabled):hover{filter:brightness(1.15)}
+#photoPanel #freeze{width:100%;border:1px solid #ffe7af70;color:var(--ac)}
+#photoPanel #upload{width:100%;background:#ffe7af;color:#142725;font-weight:bold}
+#photoPanel output{margin-top:8px;color:#ffe7af;font-size:13px;line-height:1.5}
+#photoPanel img{display:block;max-height:160px;max-width:100%;margin:8px auto}
+#photoPanel .actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+#photoPanel article,#photoPanel section{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+#photoPanel article button:last-child{color:#ffc4bb}
+#photoPoints{margin-top:7px;background:#ffffff0b;border-radius:10px;padding:0 9px}
+#photoPoints summary{cursor:pointer;min-height:44px;line-height:1.5;padding:11px 0;color:var(--ac)}
+#photoPoints[open]{padding-bottom:9px}
+#photoPoints p{margin:0 0 8px}
+#photoMap{display:block;width:100%;height:auto;touch-action:manipulation;cursor:crosshair;border-radius:7px}
+#photoPoints output{white-space:pre-line;font-variant-numeric:tabular-nums}
+#photoPoints button{margin-top:7px;width:100%}
+.clean #photoDesk{display:none}
+@media(max-width:930px),(pointer:coarse) and (max-width:1366px){
+ #photoDesk{top:calc(var(--top) + 58px)}
+ #photoPanel{max-height:calc(100dvh - var(--top) - 125px)}
+ body:has(#settings.open) #photoDesk{visibility:hidden}
+}
+@media(max-width:620px){
+ body:has(#photoPanel:not([hidden])) :is(#mini,footer){visibility:hidden}
+ #photoPanel{padding:12px 14px}
+ #photoPanel label,#photoPanel p{margin:7px 0}
+ #photoPanel label input:not([type=file]){font-size:16px}
+ #photoPanel .desktopHint{display:none}
+}
+@media(min-width:621px) and (pointer:fine){
+ #photoPanel .touchHint{display:none}
+}
+</style>
+<aside id="photoDesk" hidden aria-label="로컬 사진 등록">
+ <button id="photoToggle" aria-expanded="false" aria-controls="photoPanel">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg>
+  <span>사진 등록</span>
+ </button>
+ <div id="photoPanel" hidden>
+  <b>촬영한 방향으로 화면 맞추기</b>
+  <p><span class="desktopHint">드래그로 각도를 바꾸고 Shift를 누른 채 드래그해 이동하세요. 휠로 확대할 수 있어요. </span><span class="touchHint">패널을 접고 한 손가락으로 회전하거나 두 손가락으로 이동하고 확대하세요.</span></p>
+  <button id="freeze">시점 고정</button>
+  <details id="photoPoints">
+   <summary id="pointsSummary">배치도에 촬영 위치 표시 (선택)</summary>
+   <p id="pointHint">① 내가 서 있던 곳, ② 바라본 곳 순서로 누르세요. 위치가 모호하면 메모만 남겨도 됩니다.</p>
+   <canvas id="photoMap" tabindex="0" width="600" height="400" aria-label="배치도에서 두 지점 선택. 방향키로 이동하고 Enter로 선택하세요." aria-describedby="pointHint"></canvas>
+   <output id="pointReadout" aria-live="polite"></output>
+   <small>모형 기준 X는 동쪽, Y는 북쪽입니다. 방위각은 북쪽에서 시계 방향으로 잽니다.</small>
+   <button id="resetPoints" disabled>다시 표시</button>
+  </details>
+  <form id="photoForm">
+   <label>촬영 번호<input id="photoNumber" placeholder="예) E03" required maxlength="40" pattern="[a-zA-Z0-9가-힣_\-]+" title="한글, 영문, 숫자, 밑줄, 붙임표를 사용하세요."></label>
+   <label>메모<input id="photoMemo" placeholder="예) 운동장에서 본관 현관을 바라봄" maxlength="300" required></label>
+   <label>사진 선택<input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+   <img id="photoPreview" hidden alt="등록할 사진 미리보기">
+   <button id="upload" disabled>업로드하기</button>
+   <output id="photoStatus" role="status"></output>
+  </form>
+  <p>사진은 지금 쓰는 브라우저에만 저장됩니다. 주소를 바꾸거나 데이터를 지우기 전에 백업하세요.</p>
+  <section>
+   <b id="photoCount">등록한 사진</b>
+   <div class="actions"><button id="jsonOut" disabled>기록 JSON</button><button id="zipOut" disabled>원본과 기록 ZIP</button></div>
+   <p>원본에는 위치 정보가 남아 있을 수 있습니다. ZIP은 개인 보관용입니다.</p>
+   <div id="photoList"></div>
+  </section>
+ </div>
+</aside>
+<script>
+if((location.protocol==='file:'&&!location.host)||
+   (location.protocol==='http:'&&location.hostname==='127.0.0.1')){
+  // Coordinates in metres, angles in radians. The centre of the orthographic frame is target.
+  window.campusCamera=()=>({
+    projection:'orthographic',target:focusPoint(),yaw,tilt,zoom,
+    orthoWidth:innerWidth/viewScale(),orthoHeight:innerHeight/viewScale(),
+    width:innerWidth,height:innerHeight,season:$('season').value,night,building:target?.[0]||''
+  });
+  const panel=$('photoPanel'),toggle=$('photoToggle'),file=$('photoFile'),statusLine=$('photoStatus');
+  let locked=null,db,records=[],previewURL,urls=[];
+  // Two independent ground points describe the photographer's position and line of sight.
+  // They do not change the locked projection of the model.
+  const plane=$('photoMap'),ctx=plane.getContext('2d'),points=$('photoPoints');
+  const ratio=Math.min(262/spanX,166/spanY);
+  const toMap=([x,y])=>[150+(x-centerX)*ratio,100-(y-centerY)*ratio];
+  const round1=x=>Math.round(10*x)/10;
+  let marks=[],cursor=null;
+  const sightline=()=>{
+    if(marks.length!==2)return null;
+    const [origin,target]=marks;
+    const angle=Math.atan2(target[0]-origin[0],target[1]-origin[1])*180/Math.PI;
+    return {origin,target,bearingDeg:round1((angle+360)%360)%360,unit:'m',axes:['east','north']};
+  };
+  function plot(){
+    ctx.setTransform(2,0,0,2,0,0);
+    ctx.fillStyle='#0e2323';ctx.fillRect(0,0,300,200);
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 13px system-ui';
+    const box=(color,[x,y,w,h],label='')=>{
+      const [u,v]=toMap([x,y]);
+      ctx.fillStyle=color;ctx.fillRect(u-w*ratio/2,v-h*ratio/2,w*ratio,h*ratio);
+      if(label){
+        ctx.fillStyle='#142725';ctx.fillText(label,u,v,Math.max(26,w*ratio-2));
+      }
+    };
+    box('#73937b',[centerX,centerY,spanX,spanY]);
+    box('#adbbb4',road,'도로');box('#97c589',field,'운동장');
+    for(const [label,...geom] of blocks)box('#f0e8ce',geom,label);
+    ctx.fillStyle='#ffe7af';ctx.fillText('↑',289,14);ctx.fillText('북',289,29);
+    const dots=marks.map(toMap);
+    const line=sightline();
+    if(line){
+      const [[u,v],[p,q]]=dots;
+      ctx.beginPath();ctx.moveTo(u,v);ctx.lineTo(p,q);
+      ctx.strokeStyle='#0f262b';ctx.lineWidth=5;ctx.stroke();
+      ctx.strokeStyle='#ffe69c';ctx.lineWidth=2;ctx.stroke();
+      if(Math.hypot(p-u,q-v)>37){
+        ctx.save();ctx.translate((u+p)/2,(v+q)/2);ctx.rotate(Math.atan2(q-v,p-u));
+        ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-4,6);ctx.lineTo(-4,-6);ctx.closePath();
+        ctx.fillStyle='#ffe69c';ctx.fill();ctx.restore();
+      }
+    }
+    dots.forEach(([x,y],i)=>{
+      ctx.strokeStyle='#0e2323';ctx.lineWidth=2;ctx.fillStyle=i?'#a1deff':'#ffe69c';
+      ctx.beginPath();ctx.arc(x,y,9,0,2*Math.PI);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#0e2323';ctx.fillText(i+1,x,y);
+    });
+    if(cursor){
+      ctx.strokeStyle='white';ctx.lineWidth=2;
+      ctx.strokeRect(cursor[0]-6,cursor[1]-6,12,12);
+    }
+    const describe=([x,y],i)=>(i?'② 바라본 곳':'① 촬영 위치')+'   X '+x+' m   Y '+y+' m';
+    const rows=marks.map(describe);
+    if(line)rows.push('방위각 '+line.bearingDeg.toFixed(1)+'°');
+    else if(marks.length)rows.push('② 바라본 곳을 누르세요.');
+    $('pointReadout').textContent=rows.join('\n');
+    $('pointsSummary').textContent=line?'배치도 표시 완료 / 방위각 '+line.bearingDeg.toFixed(1)+'°':
+      marks.length?'배치도에서 바라본 곳 선택':'배치도에 촬영 위치 표시 (선택)';
+    $('resetPoints').disabled=!marks.length;
+  }
+  function mark([u,v]){
+    if(marks.length===2)return;
+    const point=[round1(centerX+(u-150)/ratio),round1(centerY-(v-100)/ratio)];
+    if(marks.length&&marks[0].every((x,i)=>x===point[i])){
+      plot();$('pointReadout').textContent+='\n서로 다른 두 지점을 선택해 주세요.';return;
+    }
+    marks.push(point);plot();
+  }
+  plane.onclick=e=>{
+    const rect=plane.getBoundingClientRect();
+    cursor=null;mark([(e.clientX-rect.left)*300/rect.width,(e.clientY-rect.top)*200/rect.height]);
+  };
+  plane.onkeydown=e=>{
+    const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if(!delta&&e.key!=='Enter'&&e.key!==' ')return;
+    e.preventDefault();e.stopPropagation();
+    if(!cursor)cursor=[150,100];
+    if(delta){
+      cursor=cursor.map((x,i)=>clamp(x+delta[i]*(e.shiftKey?10:2),9,i?191:291));plot();
+    }else mark(cursor);
+  };
+  plane.onblur=()=>{cursor=null;plot()};
+  $('resetPoints').onclick=()=>{marks=[];cursor=null;plot()};
+  plot();
+  $('photoDesk').hidden=false;
+  function title(){
+    toggle.querySelector('span').textContent=panel.hidden?(locked?'시점 고정됨':'사진 등록'):'접기';
+    toggle.setAttribute('aria-expanded',!panel.hidden);
+  }
+  toggle.onclick=()=>{
+    stop();settings();panel.hidden=!panel.hidden;title();
+    if(!panel.hidden)refresh();
+  };
+  function freeze(camera){
+    stop();settings();locked=camera;
+    for(const el of [v,document.querySelector('header'),document.querySelector('footer')])el.inert=!!locked;
+    $('freeze').textContent=locked?'고정 해제':'시점 고정';
+    $('upload').disabled=!locked;
+    title();
+  }
+  $('freeze').onclick=()=>{
+    freeze(locked?null:campusCamera());
+    statusLine.textContent=locked?'시점을 고정했습니다. 사진과 메모를 확인하세요.':'화면을 움직일 수 있습니다.';
+  };
+  function restoreCamera(camera,line){
+    freeze(null);
+    marks=line?[line.origin,line.target]:[];cursor=null;points.open=!!line;plot();panel.scrollTop=0;
+    select(blocks.find(b=>b[0]===camera.building));
+    const [x,y,z]=focusPoint();
+    panX=camera.target[0]-x;panY=camera.target[1]-y;panZ=camera.target[2]-z;
+    yaw=camera.yaw;tilt=camera.tilt;zoom=camera.zoom;
+    $('season').value=camera.season;
+    if(night!==camera.night)$('light').click();
+    draw();panel.hidden=true;title();
+    statusLine.textContent='저장한 시점으로 돌아왔습니다.';
+  }
+  file.onchange=()=>{
+    if(previewURL)URL.revokeObjectURL(previewURL);
+    const original=file.files[0],preview=$('photoPreview');
+    preview.hidden=!original;
+    if(original){
+      preview.src=previewURL=URL.createObjectURL(original);
+      const code=original.name.replace(/\.[^.]+$/,'');
+      if(!$('photoNumber').value&&/^[a-zA-Z0-9가-힣_-]{1,40}$/.test(code))$('photoNumber').value=code;
+    }else preview.removeAttribute('src');
+  };
+  // One store per project, with the original Blob and camera saved in the same transaction.
+  async function photos(method,...args){
+    if(!db)db=await new Promise((resolve,reject)=>{
+      const req=indexedDB.open('campus-photo:'+JSON.stringify([school,address,location.pathname]),1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('photos',{keyPath:'id'});
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction('photos',method==='getAll'?'readonly':'readwrite');
+      const req=tx.objectStore('photos')[method](...args);
+      tx.oncomplete=()=>resolve(req.result);
+      tx.onabort=()=>reject(tx.error);
+    });
+  }
+  function fail(e){
+    statusLine.textContent=e.name==='ConstraintError'?'같은 번호가 있습니다. 다른 번호를 사용하세요.':
+      '브라우저의 저장 권한과 여유 공간을 확인하세요.';
+  }
+  async function refresh(){
+    try{
+      records=await photos('getAll');
+      const list=$('photoList');
+      list.replaceChildren();
+      urls.forEach(url=>URL.revokeObjectURL(url));urls=[];
+      $('photoCount').textContent='등록한 사진 '+records.length+'장';
+      $('jsonOut').disabled=$('zipOut').disabled=!records.length;
+      for(const item of records){
+        const row=document.createElement('article');
+        const part=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;row.append(el);return el};
+        part('b',item.id+' / '+item.originalName);
+        part('small',item.memo);
+        if(item.sightline)part('small','배치도 표시 / 방위각 '+item.sightline.bearingDeg.toFixed(1)+'°');
+        const image=part('img','');
+        image.loading='lazy';image.alt=item.id;image.src=URL.createObjectURL(item.blob);urls.push(image.src);
+        const group=part('div','');group.className='actions';
+        const show=part('button','시점 보기'),remove=part('button','삭제');
+        group.append(show,remove);
+        show.onclick=()=>restoreCamera(item.camera,item.sightline);
+        remove.onclick=async()=>{
+          if(!confirm(item.id+' 사진과 기록을 브라우저에서 삭제할까요?'))return;
+          try{await photos('delete',item.id);statusLine.textContent='삭제했습니다.';await refresh()}catch(e){fail(e)}
+        };
+        list.append(row);
+      }
+    }catch(e){fail(e)}
+  }
+  $('photoForm').onsubmit=async e=>{
+    e.preventDefault();
+    if(!locked)return;
+    if(marks.length===1){
+      points.open=true;
+      $('pointReadout').textContent='바라본 곳을 선택하거나 다시 표시를 눌러 지점을 지우세요.';
+      plane.focus();return;
+    }
+    const original=file.files[0],memo=$('photoMemo').value.trim(),id=$('photoNumber').value.toUpperCase();
+    const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[original.type];
+    if(!ext||!memo){statusLine.textContent='JPG, PNG, WebP 사진과 메모를 확인하세요.';return}
+    $('upload').disabled=true;
+    try{
+      const record={id,memo,originalName:original.name,path:'photos/'+id+'.'+ext,
+        camera:locked,sightline:sightline(),savedAt:new Date().toISOString(),blob:original.slice(0,original.size,original.type)};
+      await $('photoPreview').decode();
+      await photos('add',record);
+      $('photoForm').reset();file.onchange();freeze(null);
+      marks=[];cursor=null;points.open=false;plot();
+      statusLine.textContent=id+' 사진과 시점을 이 브라우저에 저장했습니다.';
+      await refresh();
+    }catch(e){
+      $('upload').disabled=!locked;
+      if(e.name==='EncodingError')statusLine.textContent='사진 파일을 읽을 수 없습니다.';
+      else fail(e);
+    }
+  };
+  function manifest(items){
+    return new Blob([JSON.stringify({school,address,photos:items.map(({blob,...meta})=>meta)},null,2)],
+      {type:'application/json'});
+  }
+  function save(blob,name){
+    const a=document.createElement('a');
+    a.download=name;a.href=URL.createObjectURL(blob);a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  }
+  $('jsonOut').onclick=()=>save(manifest(records),'photos.json');
+  // Store originals byte-for-byte in ZIP32. Read one photo at a time for CRC calculation.
+  async function archive(items){
+    const files=[['photos.json',manifest(items)],...items.map(item=>[item.path,item.blob])];
+    if(files.length>=65535||files.reduce((sum,[,file])=>sum+file.size+600,0)>=0xffffffff)
+      throw new RangeError();
+    const crcTable=Uint32Array.from({length:256},(_,i)=>{
+      for(let n=0;n<8;n++)i=(i>>>1)^((i&1)?0xedb88320:0);
+      return i;
+    });
+    const le16=n=>[n&255,(n>>>8)&255],le32=n=>[...le16(n),...le16(n>>>16)];
+    const local=[],central=[];
+    let offset=0;
+    for(const [path,blob] of files){
+      let crc=-1;
+      for(const byte of new Uint8Array(await blob.arrayBuffer()))crc=(crc>>>8)^crcTable[(crc^byte)&255];
+      const name=new TextEncoder().encode(path);
+      const header=[...le16(20),...le16(0x800),0,0,0,0,33,0,...le32(~crc),...le32(blob.size),
+        ...le32(blob.size),...le16(name.length),0,0];
+      local.push(new Uint8Array([80,75,3,4,...header,...name]),blob);
+      central.push(new Uint8Array([80,75,1,2,20,0,...header,...Array(10).fill(0),...le32(offset),...name]));
+      offset+=30+name.length+blob.size;
+    }
+    const length=central.reduce((sum,entry)=>sum+entry.length,0);
+    const end=new Uint8Array([80,75,5,6,0,0,0,0,...le16(files.length),...le16(files.length),
+      ...le32(length),...le32(offset),0,0]);
+    return new Blob([...local,...central,end],{type:'application/zip'});
+  }
+  $('zipOut').onclick=async()=>{
+    $('zipOut').disabled=true;
+    try{save(await archive(records),'campus-photos.zip')}
+    catch{statusLine.textContent='사진 용량이 커서 묶을 수 없습니다. 원본을 따로 보관하고 기록 JSON을 저장하세요.'}
+    finally{$('zipOut').disabled=!records.length}
+  };
+}
+</script>
+<!-- LOCAL_END -->
 </body>
 </html>
