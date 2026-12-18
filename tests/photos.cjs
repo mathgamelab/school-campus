@@ -24,6 +24,9 @@ const build=(input=file,dest=website)=>execFileSync('python3',
     page.on('pageerror',e=>issues.push(e.message));
     page.on('request',r=>{if(!/^(file:|blob:)/.test(r.url()))issues.push(r.url())});
     await page.goto(pathToFileURL(file).href);
+    await page.click('#renderOpen');
+    assert.match(await page.textContent('#launchHelp'),/--install --launch --index/);
+    await page.keyboard.press('Escape');
     const camera=()=>page.evaluate(()=>window.campusCamera());
     const click=id=>page.click('#'+id);
     await page.selectOption('#pick',{index:1});
@@ -108,6 +111,7 @@ with zipfile.ZipFile(archive) as z:
     assert.equal(JSON.parse(fs.readFileSync(await download('jsonOut'))).photos[0].sightline,null);
     await page.goto(pathToFileURL(stripped).href);
     assert.equal(await page.locator('#photoDesk').count(),0);
+    assert.equal(await page.locator('#renderOpen').count(),0);
     assert.deepEqual(issues,[]);
     for(const [url,enabled] of [['https://example.com/',false],['http://127.0.0.1:9999/',true]]){
       const p=await browser.newPage({offline:true});
@@ -115,7 +119,29 @@ with zipfile.ZipFile(archive) as z:
       await p.goto(url);
       assert.equal(await p.locator('#photoDesk').isVisible(),enabled);
       assert.equal(await p.evaluate(()=>typeof window.campusCamera==='function'),enabled);
+      assert.equal(await p.locator('#renderOpen').isVisible(),enabled);
     }
+    // Simulate the loopback service without starting Blender or rendering a frame.
+    const local=await browser.newPage({offline:true});
+    local.setDefaultTimeout(4000);
+    const panel=fs.readFileSync(path.resolve(__dirname,'../tools/render-panel.js'),'utf8');
+    let submitted;
+    await local.route('**/*',r=>{
+      const req=r.request();
+      if(req.method()==='GET')return r.fulfill({body:app.replace('</body>',()=>'<script>'+panel+'</script></body>'),contentType:'text/html'});
+      if(req.url().endsWith('/render'))submitted=req.postDataJSON();
+      return r.fulfill({json:submitted?{state:'done',file:'example.png'}:{state:'idle'}});
+    });
+    await local.goto('http://127.0.0.1:8765/');
+    assert.equal(await local.locator('#renderOpen').count(),1);
+    await local.click('#renderOpen');
+    await local.click('#renderStart');
+    await local.getByText(/승인한 외관만/).waitFor();
+    assert.equal(submitted.edge,1920);
+    assert.ok(submitted.surroundings.roads.length);
+    assert.ok(submitted.surroundings.buildings.length);
+    assert.equal(submitted.blocks.length,3);
+    assert.ok(!('address' in submitted));
     console.log('Photo capture, lock, duplicate, storage, export, restore, mobile, delete and public isolation passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>fs.rmSync(dir,{recursive:true,force:true}));

@@ -22,6 +22,25 @@
 
 저장소 주소만 받은 경우 첫 응답은 “어느 학교를 만들어 볼까요? 정식 학교명을 알려 주세요.”로 마친다. 이름까지 받으면 먼저 아래 절차를 밟는다. 처음부터 설계도나 촬영 목록을 요구하지 않는다. 저장소에 포함된 예시 교명을 대상 학교로 채택하지 않는다.
 
+## 각 단계가 끝날 때 반드시 다음 일을 안내한다
+
+학교 제작을 맡으면 이 규칙을 첫 대화부터 마지막 인계까지 적용한다. 한 번에 할 수 있는 작업은 이어서 처리한다. 아래 단계마다 멈추거나 교사에게 진행 여부를 묻지 않는다. 새 대화에서 이어받으면 이미 만든 파일과 교사가 마친 일부터 살피고 그다음 단계에서 시작한다.
+
+**작업 결과를 전달하는 답변은 ‘다음에 하실 일’로 끝낸다.** 결과물 링크와 이번에 바뀐 곳을 짚은 다음, 선생님이 바로 할 수 있는 행동 한 가지를 제안한다. 목적, 실제 장면이나 버튼 이름, 작업 뒤 보내 주실 내용을 2~4문장으로 쓴다. 아래 예시의 장소와 번호는 해당 학교 자료로 바꾼다. 이미 끝난 일과 건너뛰기로 한 일은 권하지 않는다. 교사가 설명만 묻거나 중지하면 그 요청을 우선한다.
+
+| 방금 마친 일 | 이어서 할 일과 교사에게 전할 말 |
+| --- | --- |
+| 학교 확인과 준비 | 설치 권한이나 자료가 더 필요하지 않으면 곧바로 2단계를 진행한다. 설치가 막혔으면 원인과 해결 방법 하나를 알려 준다. |
+| 첫 모델과 로컬 앱 | GPT가 직접 모형에서 어긋날 만한 곳을 찾아 3단계 지시서를 함께 준다. “정문에서 본관까지 가는 길을 실제와 맞춰 보겠습니다. 첨부한 지시서 첫 장면부터 촬영해 주세요.” |
+| 촬영 지시서 | **파일만 건네고 끝내지 않는다.** “계단 아래 통로의 폭을 맞추려면 양쪽 기둥이 보여야 합니다. 지시서 E01에 따라 운동장 가장자리에서 기둥 두 개와 계단 끝을 한 화면에 담아 주세요. E01.jpg로 저장한 뒤 로컬 앱의 ‘사진 등록 → 촬영 지시서 업로드’에서 이 PDF를 열고 같은 번호에 사진을 올려 주세요.” |
+| 사진 등록 | “사진은 이 브라우저에만 저장됩니다. GPT가 모델을 고칠 수 있게 외부 전송이 허용된 사진과 번호별 메모를 이 대화에 보내 주세요. 사진을 보내기 어려우면 E01에서 실제와 다른 부분을 글로 알려 주세요.” 이미 받은 사진은 다시 요청하지 않는다. |
+| 외관 보정 | 더 필요한 구도만 3~4단계로 되돌린다. 자료가 충분하면 5단계로 이어 간다. “이제 운동장에서 본관과 교문이 함께 보이게 화면을 맞춰 보세요. 오른쪽 위 ‘Blender 정밀 렌더 시작하기’를 누르고 ‘고화질 1920px’로 한 장 뽑아 보세요.” 실제로 쓸 수 있는 로컬 앱 주소와 저장 위치를 함께 준다. |
+| 고화질 출력 또는 교사가 출력 생략 | “이제 휴대폰에서도 학교를 둘러볼 수 있게 웹에 올려 보세요. 학교에서 외관 공유를 허용했다면 ‘@Sites 승인한 외관만 ChatGPT Sites에 비공개로 배포해 줘’라고 보내 주세요.” 배포 요청 전에는 업로드하지 않는다. |
+| 비공개 배포 | 실제 사이트 주소와 열람 범위를 안내한다. “휴대폰에서 이 주소를 열고 화면을 돌려 교문과 운동장을 살펴보세요. 공개해도 되는 범위가 정해지면 누구에게 보여 줄지 알려 주세요.” 기존 사이트의 권한은 유지한다. |
+| 외관 공유 또는 실내 작업 | 실내는 선택이다. 학교가 허용한 경우에만 로컬에서 만들 첫 구간을 제안한다. 실내 작업을 마쳤으면 저장 위치와 다시 여는 법으로 마친다. 모든 작업이 끝났을 때는 새 일을 만들어 내지 않는다. |
+
+촬영을 할 수 없거나 현재 자료가 충분하면 부족한 정보만 설명하고 다음 작업으로 간다. 안내 때문에 교사가 사진을 보내거나 렌더와 배포를 반드시 실행해야 하는 것은 아니다. 결과물 없이 다음 단계만 안내하지 않는다.
+
 ## 1. 학교 확인, 저장소 연결, 자동 설치와 첫 시안
 
 전국을 대상으로 같은 정식 교명을 조회한다. 입력한 지역은 검색 결과를 정렬하는 데만 쓴다. 약칭, 통합학교, 캠퍼스와 분교, 신설이나 이전으로 인한 변경도 확인한다.
@@ -42,14 +61,17 @@
 ## 2. 한 번의 요청으로 Blender 학교 모델과 조작 가능한 앱을 만든다
 
 1. 학교 이름, 주소, 조사한 배치를 저장소 바깥 `../school/site.json`에 작성한다. 좌표는 동쪽 X, 북쪽 Y, 위쪽 Z이며 단위는 미터다. `field`와 `road`는 [중심 X, 중심 Y, 폭, 깊이], `blocks`의 각 행은 [건물명, 중심 X, 중심 Y, 폭, 깊이, 높이, 층수, 근거] 순이다. ㄱ자나 ㄷ자 건물은 날개별로 나눈다.
-2. `python3 -B tools/create.py ../school/site.json ../school/index.html`을 실행한다. 이 명령이 Blender에서 건물, 운동장, 도로, 조경을 만들고 `campus.blend`를 저장한 다음 학교별 앱을 만든다. 기본형으로 표현하기 어려운 외곽선, 통로, 단차는 학교별 작업 사본에서 Blender 모델과 웹 화면에 함께 반영한다.
+   - **학교 담장 밖까지 모델링한다.** 주변 경관을 따라 주변 도로, 보도, 녹지, 이웃 건물의 윤곽과 높이를 조사한다. 정문 쪽에서 멀어지는 영상과 운동장 상공의 사선 구도를 기준으로 학교 경계 밖 약 200m부터 시작해 촬영 방향으로 범위를 넓힌다. 이 수치는 작업 시작값이며 실제 구도에 맞춰 바꾼다. 근거가 있는 배경을 `site.json`의 `surroundings`에 기록한다. 자료가 없으면 임시 배경으로 표시한다. 교내 이동 범위는 넓히지 않는다.
+2. `python3 -B tools/create.py ../school/site.json ../school/index.html`을 실행한다. 이 명령이 Blender에서 건물, 운동장, 도로, 조경을 만들고 `campus.blend`를 저장한 다음 학교별 앱을 만든다. 주변 경관을 웹, Blender 편집 원본, 고화질 렌더, 영상에 공통으로 사용한다. 기본형으로 표현하기 어려운 외곽선, 통로, 단차는 학교별 작업 사본에서 Blender 모델과 웹 화면에 함께 반영한다.
 3. 화면 규칙에 맞춰 학교명 버튼과 소개창, 템플릿 표기, 건물 선택, 회전, 확대, 자동 비행과 정지, 원위치, 낮과 밤, 계절 기능을 유지한다. 학교별 값은 JSON으로 직렬화하고 화면에 글자로 표시한다.
-4. `python3 -B tools/setup.py --launch --index ../school/index.html`로 로컬 앱을 연다. Windows의 모든 명령은 `python3` 대신 `py -3`을 쓴다. 첫 결과로 교명과 주소, 편집할 `campus.blend` 경로, 앱 주소와 근거, 추정한 곳을 알려 준다. 별도 시험 렌더나 검증 보고서 없이 교사가 첫 시안을 볼 수 있게 한다.
+4. `python3 -B tools/setup.py --launch --index ../school/index.html`로 로컬 앱을 연다. Windows의 모든 명령은 `python3` 대신 `py -3`을 쓴다. 파일을 직접 여는 대신 실행 중인 이 학교의 로컬 서버 링크를 준다. 첫 결과로 교명과 주소, 편집할 `campus.blend` 경로, 앱 주소와 근거, 추정한 곳을 알려 준다. 별도 시험 렌더나 검증 보고서 없이 교사가 첫 시안을 볼 수 있게 한다.
 5. 다른 PC에서 웹 화면만 만들어 둔 학교는 기존 자료와 코드를 보존한다. 기존 좌표, 층수와 치수를 재사용하고 새 작업 폴더에서 Blender 모델을 먼저 보완한다. 완성된 맞춤 화면을 기본 템플릿으로 덮어쓰지 않는다.
 
 ## 3. GPT가 모형을 탐색하고 촬영 지시서를 만든다
 
 현재 화면에서 방향을 돌리고 확대해 정문, 운동장, 건물 사이, 현관과 계단을 살핀다. 앱이 지원하는 범위에서 직접 움직이고 점검한다. 도구가 없으면 근거와 한계를 밝힌다. 1~3곳에 대한 촬영 지시서를 인쇄용 한 장으로 만든다. 인쇄본과 같은 순서로 촬영 번호, 카메라 위치와 목표점을 JSON에 기록한다. 지시서 도구로 좌표를 넣은 PDF와 예비 JSON을 만들고, 로컬 앱에서 PDF를 직접 열어 각 구도를 검토한 뒤 교사에게 전달한다. 촬영 위치와 바라볼 곳, 공통 기준물, 고칠 이유, 파일명을 넣는다. 예를 들어 E02는 E02.jpg로 받는다. 필요한 사진이 없으면 더 요청하지 않는다.
+
+지시서 첫머리에 왜 찍는지와 번호에 맞춰 등록하는 방법을 적는다. 교사에게 보낼 답변에도 가장 필요한 첫 장면과 촬영 이유를 직접 쓴다.
 
 기본 제작자는 교사다. 교사가 해밀고에서 그랬듯 직접 찍을 수 있다. 학생회와의 공동 촬영은 선택지로 짧게 한 번 제안할 수 있다. 참여 여부와 관계없이 제작을 이어 간다. 수업 시간표와 학생 평가를 제작 절차에 넣지 않는다.
 
@@ -61,7 +83,9 @@
 
 ## 5. 정밀 렌더 기능을 모델에 연결한다
 
-제작과 검수에 따라 로컬 앱에서만 제공한다. 화면 비율, 시선, 배율, 계절과 낮밤을 고정한다. 새 형상을 변환부에도 반영한다. 작은 시험 결과와 소요 시간, 파일 크기를 먼저 보여 준다. 4K 이상은 시간과 저장 용량, 메모리 경고를 표시하고 선택을 확인한다. 중지와 실패 처리, 결과 파일을 직접 확인한다.
+학교별 로컬 앱은 첫 실행부터 **Blender 정밀 렌더 시작하기** 버튼을 제공한다. 외관을 보정한 뒤에는 고화질 출력 안내에 따라 실제로 실행 중인 앱의 주소, 추천 구도, 버튼, 1920px 선택과 저장 폴더를 안내한다. 카메라 방향과 확대, 화면 비율, 계절과 낮밤, 교외 배경을 유지한다. 교사가 출력할 때까지 기다리거나 시험 렌더와 검증 보고서를 요구하지 않는다. 4K 이상은 시간과 저장 용량, 메모리 경고를 표시하고 시작 전에 선택을 확인한다. 진행 중에는 중지할 수 있게 한다.
+
+버튼이 없으면 교사에게 없는 버튼을 누르라고 하지 않는다. GPT가 열어 준 주소가 공개 사이트인지, 파일인지, 제작용 서버인지부터 구분한다. 학교별 HTML을 지정해 로컬 앱을 실행하고, 설치 문제는 1단계로 돌아가 해결한다. 별도 Three.js 앱도 카메라와 형상 전달부를 연결한다. 기본 예제 학교나 일반 정적 서버로 대체하지 않는다. 공개 사이트에서는 렌더 기능을 제거한다.
 
 ## 6. 로컬 완성도를 평가하고 ChatGPT Sites에 외관을 배포한다
 
@@ -114,6 +138,13 @@ GPT가 확인한 학교명, 전체 도로명주소, 근거에 따라 `kit` 옆�
   "note": "임시 배치, 현장 확인 전",
   "field": [-15, -9, 74, 40],
   "road": [0, -42, 140, 9],
+  "surroundings": {
+    "provisional": true,
+    "roads": [[-70,-42,-325,-42,9],[70,-42,315,-42,9],[96,-42,96,250,8],[-96,-42,-96,210,7],[-96,73,96,73,7]],
+    "buildings": [[-128,20,23,32,12],[135,32,28,20,9],[-40,114,55,23,14],[41,-108,22,24,8]],
+    "parks": [[12,55,106,15],[-26,-76,91,36]],
+    "trees": [[-37,55,3],[2,54,3],[19,53,2.4],[40,54,3],[-57,-64,3],[-21,-65,3],[9,-66,3]]
+  },
   "blocks": [
     ["본관", -12, 24, 78, 15, 16, 4, "연습용 추정"],
     ["별관", 40, 11, 16, 40, 12, 3, "연습용 추정"]
@@ -133,6 +164,29 @@ python3 -B tools/setup.py --launch --index ../school/index.html
 앱을 종료하려면 실행한 창에서 Ctrl+C를 누릅니다. 렌더가 진행 중이라면 먼저 완료하거나 중지하세요. 다음에 열 때는 두 번째 명령만 사용합니다. `--index`를 빼면 가상의 예제 학교가 열립니다. 다른 컴퓨터에서 이미 만든 앱을 다시 열 때는 `--install --launch --index ../school/index.html`을 쓸 수 있습니다.
 
 두 파일은 같은 배치 정보를 사용합니다. Blender에서 직접 편집한 내용은 웹에 자동 반영되지 않습니다. 변경한 형상은 앱에도 반영하세요. 건물의 방향과 형태, 정문, 조경, 도로가 기본 형식보다 복잡하면 GPT가 학교별 앱과 Blender 변환부를 함께 확장하고 다른 학교용 도구와 분리해 보관합니다.
+
+### 주변 경관을 넣는 방법
+
+`surroundings`에는 항공사진과 지도에서 조사한 배경을 넣습니다. 학교와 같은 원점을 사용하고 동쪽 X, 북쪽 Y, 높이 Z를 미터로 적습니다. 교내 건물은 `blocks`, 이웃 건물은 `surroundings.buildings`에 넣습니다. 위 좌표는 가상 학교의 예시입니다.
+
+| 항목 | 한 줄에 적을 순서 |
+| --- | --- |
+| `roads` | 시작 X, 시작 Y, 끝 X, 끝 Y, 차도 폭. 곡선은 짧은 선분으로 이어서 적습니다. 도구가 양쪽에 보도를 그립니다. |
+| `buildings` | 이웃 건물 중심 X, 중심 Y, 폭, 깊이, 높이 |
+| `parks` | 녹지 중심 X, 중심 Y, 폭, 깊이 |
+| `trees` | 나무 중심 X, 중심 Y, 나무 윗부분 반경 |
+| `provisional` | 임시 배경이 섞여 있으면 `true`입니다. 근거가 있는 배치만 넣었을 때 `false`로 바꿉니다. |
+
+배경 자료가 전혀 없으면 자동으로 지면과 도로 연장선, 임시 수목을 넣고 앱에 ‘주변은 임시 배경’이라고 표시합니다. 일부만 조사했다면 확인한 항목을 우선 넣고 정문 앞 도로의 양 끝을 어디까지 잇는지 적으세요. 각 항목의 출처와 추정한 부분은 작업 폴더에 따로 기록합니다.
+
+### 정밀 렌더 버튼이 보이지 않을 때
+
+GPT가 학교별 파일을 지정해 위의 두 번째 명령으로 로컬 앱을 엽니다. 교사에게 터미널에 나온 실제 주소를 알려 주세요. 앱을 직접 실행해 둔 경우에는 같은 주소와 브라우저를 유지하세요.
+
+- **로컬 앱**에서는 오른쪽 위 ‘Blender 정밀 렌더 시작하기’로 사진을 뽑습니다. 촬영 장면을 보고 있다면 ‘직접 등록으로’를 누르고 사진 패널을 닫으세요. 화면 정리 상태라면 H키로 버튼을 다시 표시하세요.
+- **HTML을 직접 연 경우**에는 같은 버튼이 로컬 앱을 여는 방법을 보여 줍니다. 다른 정적 서버로 열어도 Blender에 연결되지 않습니다. 주소를 바꾸기 전 등록한 사진은 개인 보관용으로 백업하세요.
+- **공개 사이트**에는 제작 버튼이 없습니다. 작업하던 GPT 대화에 “현재 학교의 제작용 로컬 앱을 열어 줘”라고 보내세요.
+- **이전 버전이나 별도 Three.js 앱**이라면 작업 사본에서 `campusCamera()`와 학교 형상 데이터, 렌더 패널을 연결해야 합니다. Blender만 설치해도 별도 앱의 UI가 자동으로 바뀌지는 않습니다.
 
 ## 4. 공개 외관 사본 만들기
 
@@ -212,6 +266,15 @@ AI는 시작 안내에 따라 대상 학교부터 확인한다. 동명 학교가
 
 각 요소에 근거 번호와 상태를 연결한다. 확인, 계획, 추정, 미확인을 구분하고 불확실한 항목은 근거를 얻을 때 갱신한다. 학교명을 바꾸면 제목과 소개창, 지도, 도움말, 간판이 함께 바뀌도록 한 곳에서 이름을 관리한다.
 
+### 교문 밖 경관도 첫 모델에 넣는다
+
+학교 경계에서 지도를 자르면 카메라를 뒤로 뺄 때 길과 지면이 끊긴다. 정문 앞 차도와 보도를 양옆 교차로까지 따라가고, 운동장 너머와 후문 쪽에 보이는 수목, 공원, 맞은편 건물의 윤곽을 조사한다. 학교 경계에서 약 200m를 조사 시작 범위로 잡는다. 높은 곳에서 찍거나 멀리 물러서는 구도라면 화면 끝에 걸리는 구역까지 더 조사한다.
+
+1. 항공사진, 공개 도로 중심선, 건물 외곽선과 공개 가능한 거리 사진을 함께 본다. 교문에서 이어지는 길이 꺾이는 위치와 이웃 건물 사이의 높이 차를 먼저 맞춘다.
+2. 주변 입력 형식에 맞춰 `surroundings`에 담는다. 교내 원점과 좌표 단위를 그대로 사용한다. 바로 앞 건물은 외벽, 지붕과 층 구분을 잡고, 멀리 보이는 곳은 단순한 윤곽으로 줄인다. 이웃 시설은 외관만 두고 선택 목록과 탐방 구역에서 뺀다.
+3. 도로 끝과 지형 경계가 보여도 촬영 구도를 억지로 좁히지 않는다. 지면과 차도, 수목을 필요한 방향으로 늘린다. 하천이나 경사면이 구도를 좌우한다면 학교별 Blender 장면과 웹 화면에 같은 형태로 추가한다.
+4. 확인할 자료가 없을 때는 실재하는 시설을 지어내지 않는다. 임시 배경임을 표시하고 필요할 때만 교문 안쪽에서 양옆 길이 보이도록 사진을 부탁한다. 학생이 교외나 차도로 나갈 필요가 없는 지점을 고른다.
+
 ## 3. GPT가 현재 모형을 직접 살핀다
 
 교사가 첫 배치를 보는 동안 정문을 등진 시점, 운동장 끝, 건물 모서리와 현관 부근에서 보이는 것을 대조한다. 원본 앱에서 가능한 회전과 확대를 사용한다. 걷기 기능이 있으면 직접 왕복한다. 시점별로 화면과 근거 자료를 비교해 가려진 곳을 찾는다. 열어 본 적 없는 장소는 확인했다고 기록하지 않는다.
@@ -269,6 +332,14 @@ python3 tools/photo_guide.py ../work/shots.json ../work/print.pdf ../work/guide.
 ```
 
 앱에서 `guide.pdf`를 열어 첫 장면과 마지막 장면, 사진 저장과 건너뛰기를 시험한다. 인쇄용 표의 번호와 구도를 대조하고 문제가 있으면 파일을 고친다. 교사에게는 **guide.pdf 한 파일로 시작**하도록 안내한다. PDF를 다시 인쇄해 저장하면 좌표가 사라질 수 있어 `shots.json`도 함께 보관한다. 기본 앱은 외관용이며 실내 지시서는 허가받은 실내 모형의 좌표계를 확인한 뒤 별도로 만든다.
+
+### 촬영 지시서를 보낼 때
+
+인쇄물 첫머리와 GPT 답변에 촬영 목적과 첫 장면을 적는다. 지시서에 실제로 있는 번호와 장소를 사용한다. 촬영이 끝난 뒤 열어야 할 로컬 앱과 파일을 바로 찾을 수 있게 연결한다.
+
+> 계단 아래 길이 어디로 이어지는지 모델에 반영하려고 합니다. E01에 적힌 운동장 가장자리에서 계단 끝과 오른쪽 기둥이 함께 보이게 찍어 주세요. E01.jpg로 저장한 뒤 로컬 앱에서 ‘사진 등록 → 촬영 지시서 업로드’를 누르고 첨부한 PDF를 여세요. E01 사진을 등록하면 다음 장면이 뜹니다.
+
+사진 등록을 마치면 이 브라우저에만 저장된다는 점을 안내한다. GPT에 전달해도 되는 사진은 번호와 메모를 함께 받고, 사진 없이 고칠 수 있는 곳은 교사의 설명으로 반영한다. 수정 전후를 같은 구도로 보여 준 뒤 남은 의문이 없으면 고화질 렌더를 권한다.
 
 ### 교사가 사진을 등록할 때
 
@@ -363,6 +434,12 @@ Blender에서 학교별 원본을 저장한 뒤, 열람용 HTML 한 파일에 �
 4. `DORMS_URL` 기본값은 빈 문자열이다. 사용자가 제공한 도름스 게시글 주소를 URL로 해석해 HTTPS인지, 호스트가 있는지, 계정 정보가 포함되지 않았는지 확인한다. 주소가 없거나 검증에 실패하면 링크와 빈칸을 숨긴다. 유효한 주소를 넣으면 ‘도름스 프롬프트와 제작기’로 연결되는 링크를 표시한다. 새 탭에는 `noopener noreferrer`를 사용한다.
 5. 소개창을 열면 비행과 이동을 멈춘다. 초점을 창 안에 두고 닫기 버튼이나 Esc로 닫는다. 닫은 뒤 학교명 버튼으로 초점을 되돌린다. 사용자가 다시 시작할 때까지 자동 비행을 멈춘 상태로 둔다.
 
+## 다음 단계 안내와 주변 경관
+
+- 교사 화면에서 지시서에 맞춘 촬영을 안내한다. 마지막 사진을 저장하면 번호별 수정점을 GPT에 전달하는 방법을 알려 준다. 사진 등록만으로 모델이 자동으로 바뀐다고 설명하지 않는다.
+- 로컬 앱 오른쪽 위에 ‘Blender 정밀 렌더 시작하기’를 둔다. 파일로 열었으면 버튼에서 제작용 앱 실행 방법을 보여 준다. 출력이 끝나면 저장한 파일명과 비공개 웹 배포를 요청하는 방법을 안내한다. 공개 웹에는 이 버튼과 안내를 넣지 않는다.
+- 학교와 같은 좌표로 도로, 보도, 녹지와 이웃 건물을 그린다. 배경을 넣어도 첫 화면의 중심과 확대율은 교내 건물과 운동장 기준으로 유지한다. 이웃 건물은 학교 건물로 선택되지 않게 한다.
+
 ## 해밀고 탐방 앱의 화면 기준
 
 걷기와 자유 비행을 지원하는 확장판에서 아래 배치를 완성한다. 학교마다 새 메뉴를 추가하기 전에 이미 구현한 기능의 순서를 맞춘다.
@@ -440,14 +517,16 @@ PC 1440×900, 휴대폰 320×568과 390×844, 가로 844×390, 터치 태블릿 
 
 ## 3. 교사용 컴퓨터에서 정밀 출력하기
 
-로컬 실행 방법에 따라 학교별 HTML을 지정해 실행한다. HTML을 파일로 열면 Blender 도구가 나타나지 않는다. 기본 앱은 로컬 서버에서만 도구를 주입한다. 설치 경로와 버전을 확인하고 시험용 이미지 한 장을 만든다.
+로컬 실행 방법에 따라 이 학교의 모델과 연결한 로컬 앱을 직접 열어 준다. 파일로 연 화면에서는 실행법을 안내하고 실제 정밀 렌더는 제작용 로컬 서버가 담당한다. 새로 만든 Three.js 화면에서도 현재 카메라와 교내외 형상을 이 서버에 전달하도록 연결한다.
 
-1. ‘Blender 정밀 렌더 시작하기’를 누르면 현재 목표점과 방향, 기울기, 확대율, 가로세로비, 계절과 낮밤을 고정한다. 긴 변 960px로 시작한다. 서버가 전달받는 것은 수치 형상과 화면 설정이다. 원본 사진, 비밀번호와 학교명은 렌더 요청에서 뺀다.
-2. Blender의 Cycles로 만든 PNG에서 세 지점의 화면 위치를 확인한다. 금속, 유리, 그림자와 접촉면을 보고 1920px로 높인다. 결과는 사용자 홈의 School-Campus-Renders 폴더에 남는다. 진행 중에는 현재 작업의 ‘렌더 중지’를 쓸 수 있다.
+1. 외관을 고친 뒤 선생님이 첫 사진을 뽑을 수 있도록 학교에 맞는 구도 한 곳을 권한다. 예를 들어 “운동장 건너편에서 본관과 정문이 나란히 보이게 맞춰 보세요. 오른쪽 위 ‘Blender 정밀 렌더 시작하기’를 누르고 ‘고화질 1920px’를 골라 한 장 뽑아 보세요.”라고 안내한다. 현재 시선과 확대율, 화면 비율, 계절과 낮밤을 고정한다. 구도만 가볍게 보고 싶을 때 960px를 선택할 수 있다.
+2. 결과는 사용자 홈의 `School-Campus-Renders` 폴더에 PNG로 저장된다. 진행 중에는 ‘렌더 중지’를 쓴다. 출력했거나 교사가 출력을 생략했으면 ChatGPT Sites에 비공개로 외관을 배포하는 방법을 안내한다. 배포할 때에는 교사가 요청한 범위를 따른다.
 3. 긴 변 3840px와 7680px를 고르면 시간과 메모리, 디스크 사용량 경고와 확인을 표시한다. 같은 화면 비율에서 1920px 기준 픽셀 수는 각각 4배와 16배다. 압축 전 RGB 용량은 가로 × 세로 × 3바이트로 추산한다. PNG 크기와 실제 시간은 시험 결과로 판단한다. 실측한 해상도와 시간을 기록하고 장시간 작업은 교사가 확인한 뒤 진행한다.
 4. 템플릿은 단순화된 외관을 그린다. 학교별 형상이나 재질을 추가할 때는 학교 전용 폴더에 도구를 복사해 tools/blender_scene.py와 렌더 전달 형식에도 같은 변경을 반영한다. 실제 촬영 느낌은 창 깊이, 반사, 인접 건물, 광원과 시선 높이에 좌우된다. 해상도만 높여도 세부 구조가 새로 생기지는 않는다.
 
 ## 4. 학교 소개 영상이 필요할 때
+
+Blender 원본에서 ‘주변 지면과 녹지’, ‘주변 도로와 보도’, ‘주변 수목’, ‘이웃 건물’ 컬렉션을 촬영 방향에 맞춰 보완한다. 정문 쪽으로 물러나는 마지막 장면과 운동장 너머를 비스듬히 내려다보는 장면에서 바닥 끝이나 도로 단면이 보이지 않도록 배경을 화면 밖까지 잇는다. 나무와 이웃 건물이 학교를 가리면 실제 위치와 카메라 높이를 먼저 살핀다. 임시 배경이 남은 곳은 교사에게 알려 준다.
 
 허용된 외부 장면만 사용한다. 운동장 전경에서 시작해 건물 사이를 지나고 출입구가 있는 면을 적당한 거리에서 보여 준다. 마지막에는 건물과 운동장이 한 화면에 들어오게 한다. 구간을 잇는 동안 카메라를 연속해서 움직인다. 회전은 짧은 방향으로 보간하고 이동 구간은 빠르게, 전경을 보는 구간은 천천히 지나간다. 지붕과 벽을 통과하는 프레임을 점검한다.
 
@@ -561,6 +640,26 @@ const SITE = {
   // 운동장과 도로 [중심 X, 중심 Y, 폭, 깊이]. 동쪽이 +X, 북쪽이 +Y입니다.
   field: [-22, -12, 83, 46],
   road: [0, -50, 158, 10],
+  // 연습 학교의 가상 배경. 학교별 제작 시 실제 자료로 교체합니다.
+  surroundings: {
+    provisional:true,
+    roads:[[-79,-50,-380,-50,10],[79,-50,370,-50,10],[-99,-290,-99,360,8],
+      [102,-50,102,285,7],[-316,78,102,78,9],[102,78,340,154,9],
+      [87,-50,215,-328,7],[-99,-128,123,-128,7]],
+    parks:[[-145,7,65,86],[152,20,78,98],[25,-85,58,33],[-20,60,126,17]],
+    buildings:[[-135,-85,28,23,12],[-64,-91,36,29,14],[-29,-103,16,17,8],
+      [80,-96,21,23,10],[135,-18,18,22,9],[157,39,24,38,13],[-145,60,37,15,11],
+      [-69,110,36,27,14],[-12,112,38,17,10],[35,124,23,25,13],[78,110,22,28,14],
+      [-193,16,24,60,16],[-195,-89,45,31,10],[204,22,27,54,13],[15,-166,58,21,12],
+      [-175,117,49,24,14],[-134,147,23,40,10],[-41,170,65,20,15],
+      [-160,-157,32,25,9],[-53,-171,35,27,12],[81,-182,29,30,13],[185,-103,43,21,11]],
+    trees:Array.from({length:26},(_,i)=>[
+      [-90,-38+7*i,2.9],[93,-36+7*i,2.7],[-85+i*7,69,2.8],
+      [-86+i*6,-63,2.3],[-155+13*Math.sin(i),-29+i*3,3.8],
+      [131+10*Math.sin(i*1.7),i*2.6,3.3],
+      [-76+7*i,-142+Math.sin(i)*3,3.7],[-81+6*i,143+Math.cos(i)*3,3.4]
+    ]).flat()
+  },
   // [동 이름, 중심 X, 중심 Y, 폭, 깊이, 높이, 층수, 자료 출처 또는 추정 상태]
   blocks: [
     ['본관', -20, 27, 84, 15, 16, 4, '가상 예시, 크기 추정'],
@@ -695,9 +794,17 @@ a{display:inline-block;color:var(--ac);margin-top:14px;text-underline-offset:4px
 const $=id=>document.getElementById(id);
 const v=$('v'), g=v.getContext('2d'), map=$('mini').getContext('2d');
 const {name:school,address,note,blocks,field,road}=SITE, pick=$('pick');
+const outside=SITE.surroundings||{roads:[],parks:[],trees:[],buildings:[],provisional:true};
+const neighbors=outside.buildings.map((row,i)=>[null,...row,i]);
+const nearbyTrees=outside.trees.map(row=>[false,...row]);
+const streets=outside.roads.map(([x,y,u,t,width])=>{
+  const dx=u-x,dy=t-y,len=Math.hypot(dx,dy);
+  return {x,y,len,width,angle:Math.atan2(dy,dx),nx:-dy/len,ny:dx/len,dx,dy};
+});
 $('heading').textContent=$('name').textContent=document.title=school+' 가상 캠퍼스';
 $('addr').textContent=[address,note].filter(Boolean).join(' / ');
-$('note').textContent=note;
+$('note').textContent=note+(outside.provisional?' / 주변은 임시 배경':'');
+$('addr').textContent+=outside.provisional?' / 학교 밖은 임시 배경입니다.':' / 이웃 건물은 윤곽만 표시합니다.';
 const valid=u=>{
   try{
     const q=new URL(u);
@@ -790,10 +897,17 @@ function draw(){
   function round(f,x,y,u,t,r){
     g.beginPath();g.roundRect(x-u/2,y-t/2,u,t,r);g.fillStyle=f;g.fill();
   }
-  for(let j=3;j>0;j--)round('#1a3c3710',centerX+2,centerY-4,spanX+4*j,spanY+4*j,3+j);
-  for(let j=4;j>=1;j--)round(color('#5a7562','#203839'),centerX-j*.42*s,centerY-j*.42*c,spanX,spanY,2);
+  pad(color(['#acbe96','#94ac88','#afa582','#dce4e5'][season],snow?'#526273':'#384e49'),centerX,centerY,12000,12000);
+  for(const park of outside.parks)round(color(['#93b77b','#71976a','#a19460','#c7d6d1'][season],'#283f39'),...park,4);
   round(color(['#b7ce90','#93b672','#b1ae73','#e6ece7'][season],snow?'#799094':'#466152'),centerX,centerY,spanX,spanY,2);
   round(color(snow?'#f2f4f0':'#dfd7c6','#697470'),centerX,centerY,spanX-16,spanY-19,3.5);
+  for(const layer of [0,1,2])for(const {x,y,len,width,angle} of streets){
+    g.save();g.translate(x,y);g.rotate(angle);
+    if(layer===0)pad(color(snow?'#e6ece7':'#d2cdbf','#526064'),len/2,0,len,width+4);
+    else if(layer===1)pad(color('#7e8584','#39434c'),len/2,0,len,width);
+    else if(width>=6)for(let j=1;j<len;j+=Math.max(8,len/160))rect('#efdfaa',j,-.1,Math.min(3.5,len-j),.2);
+    g.restore();
+  }
   pad(color('#777e7a','#343d48'),...road);
   for(let i=rx-rw/2;i<rx+rw/2-4;i+=7)rect('#f7eabc',i,ry,4,.4);
   for(const sign of [-1,1])pad('#ffedb780',rx,ry+sign*rt*.43,rw,.28);
@@ -811,18 +925,28 @@ function draw(){
   g.strokeRect(fx-W/2,fy-H/2,W,H);pad('#ffffffbf',fx,fy,.24,H);
   for(const sign of [-1,1])g.strokeRect(fx+sign*W/2,fy-H*.24,-sign*W*.12,H*.48);
   g.beginPath();g.arc(fx,fy,r*.21,0,7);g.stroke();
-  for(const [,x,y,w,t,h] of blocks){
+  for(const [,x,y,w,t,h] of blocks.concat(neighbors)){
     pad('#1e352f25',x+h*.22,y-h*.18,w+h*.44,t+h*.36);
     pad('#1f2e351f',x,y,w+1.5,t+1.5);
   }
-  for(const [,x,y,u] of trees){
+  for(const [,x,y,u] of trees.concat(nearbyTrees)){
     g.fillStyle='#1b342f32';g.beginPath();g.ellipse(x+1.6,y-1,u*1.14,u*.92,0,0,7);g.fill();
   }
   g.restore();
   const depth=([,x,y])=>y*c-x*s;
-  for(const B of blocks.concat(trees).sort((l,r)=>depth(r)-depth(l))){
+  for(const B of blocks.concat(trees,neighbors,nearbyTrees).sort((l,r)=>depth(r)-depth(l))){
     const [name,x,y,u,t,H,n]=B;
-    if(!name){
+    if(name===false){
+      const [l,m]=P(x,y,u+1);
+      if(l<-k*u||l>w+k*u||m<-k*u||m>h+k*u)continue;
+      rect('#685448',l-.22*k,m,.44*k,(u+1)*k*b);
+      g.fillStyle=color(['#85a677','#638864','#bd844d','#a0b5af'][season],'#29403b');
+      g.beginPath();g.arc(l,m,k*u,0,7);g.fill();
+      g.fillStyle='#ffffff19';g.beginPath();g.arc(l-k*u*.17,m-k*u*.22,k*u*.7,0,7);g.fill();
+      continue;
+    }
+    const neighbor=name===null;
+    if(name===''){
       const [l,m]=P(x,y,4.2);
       rect('#5a4434',l-.4*k,m,.8*k,4.2*k*b);
       const f=['#f2bbc3','#548953','#bd652e','#8aa3a2'][season];
@@ -837,12 +961,18 @@ function draw(){
     const face=(poly,f)=>{
       const path=new Path2D();
       poly.forEach(p=>path.lineTo(...p));path.closePath();
-      hits.push([path,B]);g.fillStyle=f;g.fill(path);
+      if(!neighbor)hits.push([path,B]);g.fillStyle=f;g.fill(path);
     };
     const top=corners.map(p=>P(...p,H)),base=corners.map(p=>P(...p));
     for(let i=0;i<4;i++){
       const j=(i+1)%4,[l,m]=base[i],len=i%2?t:u,dx=base[j][0]-l;
       if(dx<=0)continue;
+      if(neighbor){
+        face([base[i],base[j],top[j],top[i]],color(i%2?'#a5aca9':['#b8b4a8','#b8c1c0','#c8b9a7'][n%3],'#465059'));
+        g.save();g.transform(dx/len,(base[j][1]-m)/len,0,-k*b,l,m);
+        for(let z=0;z<Math.min(14,Math.floor(H/3.7));z++)rect(color('#85999e','#ebc987'),0,1.3+z*3.7,len,1);
+        g.restore();continue;
+      }
       face([base[i],base[j],top[j],top[i]],color(i%2?'#985743':'#bd7251','#514344'));
       g.save();g.transform(dx/len,(base[j][1]-m)/len,0,-k*b,l,m);
       rect(color('#f3e8cf','#847c68'),0,H-.45,len,.45);
@@ -857,6 +987,7 @@ function draw(){
       }
       g.restore();
     }
+    if(neighbor){face(top,color(snow?'#e8eeee':'#bdc7c6','#62727b'));continue}
     face(top,target===B?'#ffe7af':color('#f8f3de','#829195'));
     g.save();g.translate(...P(x,y,H));g.transform(c*k,s*a*k,s*k,-c*a*k,0,0);
     pad(color(snow?'#f6f7f1':'#ddd8c7','#677584'),0,0,u*.92,t*.88);
@@ -976,6 +1107,17 @@ window.onresize();select();
 </script>
 <!-- LOCAL_BEGIN -->
 <style>
+#renderOpen.launchHelp{position:fixed;right:var(--side);top:calc(var(--top) + 76px);font-size:14px;background:var(--ac);color:#192f2c;font-weight:700;border-radius:15px;box-shadow:0 4px 20px #11222230}
+#renderOpen.launchHelp:hover{background:#ffcd73}
+.clean #renderOpen,body:has(#settings.open) #renderOpen{display:none}
+#launchHelp blockquote{margin:14px 0;padding:12px 14px;border-left:3px solid var(--ac);background:#ffffff0d;line-height:1.6;color:var(--ac)}
+#launchHelp code{display:block;font-size:13px;margin-top:8px;white-space:pre-wrap}
+@media(max-width:930px),(pointer:coarse) and (max-width:1366px){
+ #renderOpen.launchHelp{top:calc(var(--top) + 70px + clamp(96px,25vw,136px));font-size:13px}
+ body:has(#photoPanel:not([hidden])) #renderOpen{display:none}
+}
+@media(max-height:500px){#renderOpen.launchHelp{top:calc(var(--top) + 58px)}}
+@media(max-width:620px){#renderOpen.launchHelp .long{display:none}}
 #photoGuide{padding:10px 0 12px;margin-bottom:12px;border-bottom:1px solid #ffffff30}
 #photoGuide button,#photoGuide select{border-radius:10px;color:#e9f6f2;background:#28463f;font:inherit;padding:8px 10px;min-height:38px;border:1px solid #ffffff24;cursor:pointer;white-space:normal}
 #photoGuide button:hover{background:#38635a}
@@ -1094,6 +1236,30 @@ body.guideScene #photoNumberLabel{display:none}
 <script>
 if((location.protocol==='file:'&&!location.host)||
    (location.protocol==='http:'&&location.hostname==='127.0.0.1')){
+// The local server replaces this launch guide with the live render controls.
+const launchHelp=document.createElement('button');
+launchHelp.id='renderOpen';launchHelp.className='launchHelp';
+launchHelp.setAttribute('aria-haspopup','dialog');
+launchHelp.setAttribute('aria-label','Blender 정밀 렌더 시작하기');
+launchHelp.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4ZM4 16l5-6 4 4 3-3 4 5"/><circle cx="15" cy="8" r="1"/></svg><span><span class="long">Blender </span>정밀 렌더<span class="long"> 시작하기</span></span>';
+launchHelp.onclick=()=>{
+ stop();settings();
+ const dialog=document.createElement('dialog');
+ dialog.id='launchHelp';dialog.setAttribute('aria-labelledby','launchHeading');
+ dialog.innerHTML=`
+ <h2 id="launchHeading">제작용 로컬 앱으로 열기<button type="button" aria-label="닫기" autofocus>✕</button></h2>
+ <p>고화질 사진을 만들려면 이 학교의 앱과 Blender를 연결해야 합니다. 작업하던 GPT 대화에 아래 문장을 보내세요.</p>
+ <blockquote>이 학교의 제작용 로컬 앱을 열어 줘. Blender가 없으면 설치하고 정밀 렌더 버튼을 연결해 줘.</blockquote>
+ <p>새로 열린 앱에서 구도를 맞추고 ‘Blender 정밀 렌더 시작하기’를 눌러 고화질 1920px를 선택하세요.</p>
+ <details><summary>직접 실행하는 방법</summary>
+ <p>저장소 폴더에서 아래 명령을 실행하세요. 학교 폴더가 다르면 경로를 바꿔 주세요.</p>
+ <strong>Windows</strong><code>py -3 -B tools/setup.py --install --launch --index ../school/index.html</code>
+ <p>macOS에서는 맨 앞의 py -3을 python3으로 바꾸세요.</p></details>
+ <p>앱 주소가 바뀌면 등록한 사진이 따라오지 않습니다. 먼저 사진 등록에서 ‘원본과 기록 ZIP’을 보관하세요.</p>`;
+ dialog.querySelector('button').onclick=()=>dialog.close();
+ dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();
+};
+document.body.append(launchHelp);
 // Self-contained so the teaching template can use the same reader offline.
 // Files supply only labels and numeric camera vectors. No embedded PDF code runs.
 function setupGuide({root,school,address,sample,legacy,valid,existing,onStep,onExit,selected}) {
@@ -1102,7 +1268,7 @@ function setupGuide({root,school,address,sample,legacy,valid,existing,onStep,onE
  <div id="guideOpen">
   <button type="button" id="guideLoad">촬영 지시서 업로드</button>
   <input hidden id="guideFile" type="file" accept=".json,.pdf,application/pdf,application/json">
-  <small>촬영 위치가 담긴 PDF 또는 JSON을 선택하세요.</small>
+  <small>학교 모습을 더 정확히 담으려면 지시서대로 찍어 주세요. PDF나 JSON을 연 뒤 화면의 번호에 맞는 사진을 올리세요.</small>
   <button type="button" id="guideSample"></button>
  </div>
  <div id="guideActive" hidden>
@@ -1114,7 +1280,7 @@ function setupGuide({root,school,address,sample,legacy,valid,existing,onStep,onE
  <div id="guideMessage" role="status"></div>`;
  const file=$('guideFile'),menu=$('guideStep'),message=$('guideMessage');
  $('guideSample').textContent=sample.name;
- let shots=[],done=new Set(),index=-1,pending=false,token=0;
+ let shots=[],done=new Set(),index=-1,pending=false,token=0,practice=false;
  const current=()=>shots[index];
  const same=(a,b)=>typeof a==='string'&&a.trim().normalize('NFC')===b.trim().normalize('NFC');
  const point=v=>Array.isArray(v)&&v.length===3&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<=10000);
@@ -1166,7 +1332,8 @@ function setupGuide({root,school,address,sample,legacy,valid,existing,onStep,onE
   $('guidePrev').disabled=i===0;
   $('guideNext').disabled=i===shots.length-1&&done.size===shots.length;
   $('guideNext').textContent=i===shots.length-1?'남은 장면 찾기':saved?'다음':'건너뛰기';
-  message.textContent=notice+(done.size===shots.length?'모든 사진을 등록했습니다.':saved?'이미 등록한 장면입니다.':'');
+  const next=practice?'이제 학교 촬영 지시서를 열어 보세요.':'수정할 곳을 GPT에 번호별로 알려 주세요. 사진은 자동 전송되지 않으니 공유를 허용받은 사진만 대화에 첨부하세요.';
+  message.textContent=notice+(done.size===shots.length?'모든 사진을 등록했습니다. '+next:saved?'이미 등록한 장면입니다.':'');
   onStep(shot,saved);
  }
  async function start(f,prepared=sample.plan){
@@ -1178,7 +1345,7 @@ function setupGuide({root,school,address,sample,legacy,valid,existing,onStep,onE
    if(request!==token)return;
    const registered=await existing(list);
    if(request!==token)return;
-   shots=list;done=registered;
+   shots=list;done=registered;practice=!f&&prepared===sample.plan;
    menu.replaceChildren(...shots.map((s,i)=>new Option(s.title,String(i))));
    $('guideOpen').hidden=true;$('guideActive').hidden=false;
    show(Math.max(0,shots.findIndex((_,i)=>!done.has(i))));
@@ -1386,18 +1553,22 @@ function setupGuide({root,school,address,sample,legacy,valid,existing,onStep,onE
       pen.closePath();pen.fillStyle=color;pen.fill();
     }
     const rect=(color,u,v,w,h,k=0)=>face([[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[u+i*w/2,v+j*h/2,k]),color);
+    for(const park of outside.parks)rect(night?'#283f39':winter?'#c7d6d1':'#71976a',...park);
+    for(const {x:ax,y:ay,dx,dy,nx,ny,width} of streets)
+      face([[0,-1],[1,-1],[1,1],[0,1]].map(([q,j])=>[ax+dx*q+j*nx*width/2,ay+dy*q+j*ny*width/2]),night?'#39434c':'#7e8584');
     rect(night?'#45454d':'#80868b',...road);
     rect(night?'#674751':'#bc6f50',...field);
     rect(night?'#385641':winter?'#eff6f8':'#7eae72',fx,fy,fw*.86,ft*.83);
     rect('#f6f3df',fx,fy,.15,ft*.8);
     rect(night?'#797060':'#d6cbbb',gate,ry+rt/2+6,9,12);
     const distance=([,u,v,w,h])=>Math.hypot(Math.max(0,Math.abs(u-x)-w/2),Math.max(0,Math.abs(v-y)-h/2));
-    for(const [,u,v,w,h,height,floors] of [...blocks].sort((l,r)=>distance(r)-distance(l))){
+    for(const [name,u,v,w,h,height,floors] of blocks.concat(neighbors).sort((l,r)=>distance(r)-distance(l))){
       for(const [ux,uy,len,ex,ey,nx,ny,side] of [
         [u-w/2,v-h/2,w,1,0,0,-1,0],[u+w/2,v-h/2,h,0,1,1,0,1],
         [u+w/2,v+h/2,w,-1,0,0,1,2],[u-w/2,v+h/2,h,0,-1,-1,0,3]]){
         if((x-ux)*nx+(y-uy)*ny<=0)continue;
         const panel=(left,bottom,right,top,fill)=>face([[left,bottom],[right,bottom],[right,top],[left,top]].map(([d,k])=>[ux+ex*d,uy+ey*d,k]),fill);
+        if(name===null){panel(0,0,len,height,night?'#465059':side%2?'#a5aca9':'#c8b9a7');continue}
         panel(0,0,len,height,night?'#4a3f43':side%2?'#9e5541':'#c77652');
         panel(0,height-.35,len,height,night?'#8b8069':'#f7e9d1');
         const n=Math.max(1,Math.min(100,Math.floor(len/3))),dw=len/n,dh=height/floors;
@@ -1532,7 +1703,7 @@ function setupGuide({root,school,address,sample,legacy,valid,existing,onStep,onE
       else{
         clearInputs();freeze(null);
         marks=[];cursor=null;points.open=false;plot();
-        statusLine.textContent=id+' 사진과 시점을 이 브라우저에 저장했습니다.';
+        statusLine.textContent=id+' 사진과 시점을 이 브라우저에 저장했습니다. GPT에 '+id+'번에서 고칠 점을 알려 주세요. 사진은 자동으로 전송되지 않습니다.';
       }
       await refresh();
     }catch(e){

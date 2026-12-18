@@ -1,7 +1,7 @@
 """Build an editable campus for create.py or a still for local_app.py."""
 import json
 import sys
-from math import sin, cos, pi
+from math import sin, cos, pi, hypot
 from pathlib import Path
 
 import bpy
@@ -86,6 +86,48 @@ def crown(color, x, y, z, r):
 
 x, y, width, depth = data['site']
 grass = ['b7ce90', '93b672', 'b1ae73', 'e6ece7'][season]
+# A continuous ground plane below the campus. Surrounding objects never
+# change the school camera, building list or walkable area.
+outside = data['surroundings']
+group = '주변 지면과 녹지'
+box(['acbe96', '94ac88', 'afa582', 'dce4e5'][season], x, y, 12000, 12000, -.7, .54)
+for px, py, pw, pd in outside['parks']:
+    rounded(['93b77b', '71976a', 'a19460', 'c7d6d1'][season], px, py, pw, pd, 4, -.16, .025)
+
+
+def street_strip(color, start, end, breadth, z):
+    half = breadth/2
+    slab(color, [(ax+along*ux-across*uy, ay+along*uy+across*ux)
+                 for along, across in ((start,-half),(end,-half),(end,half),(start,half))], z-.02, z)
+
+
+group = '주변 도로와 보도'
+for ax, ay, bx, by, breadth in outside['roads']:
+    length = hypot(bx-ax, by-ay)
+    ux, uy = (bx-ax)/length, (by-ay)/length
+    street_strip('d2cdbf' if not snow else 'e6ece7', 0, length, breadth+4, -.005)
+    street_strip('7e8584', 0, length, breadth, .0005)
+    if breadth >= 6:
+        step = max(8, length/160)
+        for i in range(161):
+            start = i*step+1
+            if start+.1 >= length:
+                break
+            street_strip('efdfaa', start, min(start+3.5, length), .2, .007)
+
+group = '이웃 건물'
+for i, (px, py, pw, pd, ph) in enumerate(outside['buildings']):
+    box(['b8b4a8','b8c1c0','c8b9a7'][i % 3], px, py, pw, pd, -.16, ph)
+    box('e8eeee' if snow else '9ca6a4', px, py, pw+.12, pd+.12, ph-.16, .2)
+    for j in range(min(14, int(ph/3.7))):
+        box('ebc987' if night else '85999e', px, py, pw+.05, pd+.05, 1.3+j*3.7, 1)
+
+group = '주변 수목'
+for px, py, r in outside['trees']:
+    box('685448', px, py, .44, .44, -.16, r+1.3)
+    crown(['85a677','638864','bd844d','a0b5af'][season], px, py, r+1, r)
+
+group = '부지'
 rounded('647969', x, y, width, depth, 2, -1.8, 1.6)
 rounded(grass, x, y, width, depth, 2, -.2, .15)
 if width > 16 and depth > 19:
@@ -208,9 +250,9 @@ for (part, color), (verts, faces) in batches.items():
     bsdf = mat.node_tree.nodes.get('Principled BSDF')
     bsdf.inputs['Base Color'].default_value = linear(color)
     bsdf.inputs['Roughness'].default_value = .24 if color in ('79a7b4', '486570', '224456') else .78
-    if color == 'ffda87':
+    if color in ('ffda87', 'ebc987'):
         bsdf.inputs['Emission Color'].default_value = linear(color)
-        bsdf.inputs['Emission Strength'].default_value = 1.5
+        bsdf.inputs['Emission Strength'].default_value = 1.5 if color == 'ffda87' else .45
     mesh.materials.append(mat)
 
 scene.world = bpy.data.worlds.new('Sky')

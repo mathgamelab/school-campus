@@ -3,6 +3,9 @@ from pathlib import Path
 import argparse
 import json
 import math
+import os
+import shlex
+import sys
 import shutil
 import subprocess
 import tempfile
@@ -47,6 +50,7 @@ def model_data(site):
     camera = dict(projection='orthographic', target=[cx, cy, 0], yaw=.49, tilt=.72,
                   orthoWidth=span*1.6, orthoHeight=span, season='여름', night=False)
     data = validate(dict(camera=camera, edge=1920, field=field, road=road, trees=trees,
+                         surroundings=site.get('surroundings'),
                          blocks=blocks, site=[cx, cy, width, depth]))
     data['names'] = [row[0] for row in site['blocks']]
     data['school'] = site['name']
@@ -57,13 +61,13 @@ def model_path(destination):
     return destination.with_name('campus.blend') if destination.stem.lower() == 'index' else destination.with_suffix('.blend')
 
 
-def save_model(site, output):
+def save_model(scene, output):
     blender = find_blender()
     if not blender:
         raise RuntimeError('Blender 4.5 이상이 필요합니다. tools/setup.py --install을 먼저 실행하세요.')
     with tempfile.TemporaryDirectory(dir=output.parent) as folder:
         source, draft = Path(folder)/'scene.json', Path(folder)/'campus.blend'
-        source.write_text(json.dumps(model_data(site)), encoding='utf-8')
+        source.write_text(json.dumps(scene), encoding='utf-8')
         subprocess.run([blender, '--background', '--factory-startup', '--disable-autoexec',
                         '--python-exit-code', '1', '--python', str(SCENE),
                         '--', str(source), str(draft)], cwd=folder, check=True)
@@ -101,6 +105,9 @@ def build(data, destination):
                 or not 1 <= row[6] <= 60 or dimension(row[5], True) > 300):
             raise ValueError('건물 정보의 길이, 높이 또는 층수를 확인하세요.')
         site['blocks'].append([label(row[0]), *rect(row[1:5]), row[5], row[6], label(row[7])])
+    site['surroundings'] = data.get('surroundings')
+    scene = model_data(site)
+    site['surroundings'] = scene['surroundings']
     html = TEMPLATE.read_text(encoding='utf-8')
     start = html.index('const SITE = ') + len('const SITE = ')
     end = html.index(';\n</script>', start)
@@ -113,7 +120,7 @@ def build(data, destination):
         if path.exists() or path.is_symlink():
             raise FileExistsError(f'기존 파일을 보존합니다. 새 폴더를 지정하세요. {path}')
     destination.parent.mkdir(parents=True, exist_ok=True)
-    save_model(site, model)
+    save_model(scene, model)
     with destination.open('x', encoding='utf-8') as f:
         f.write(html[:start] + content + html[end:])
     return destination
@@ -130,3 +137,6 @@ if __name__ == '__main__':
         parser.exit(1, f'학교 제작 중단. {exc}\n')
     print(model_path(page))
     print(page)
+    cmd = [sys.executable, '-B', str(SCENE.with_name('setup.py')), '--launch', '--index', str(page)]
+    print('다음 명령으로 학교별 로컬 앱을 열어 주세요. 사진 등록과 Blender 정밀 렌더를 사용할 수 있습니다.')
+    print(subprocess.list2cmdline(cmd) if os.name == 'nt' else shlex.join(cmd))

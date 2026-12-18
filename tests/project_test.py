@@ -37,6 +37,10 @@ class Project(unittest.TestCase):
         self.assertNotIn('가온별고등학교', html)
         self.assertIn('템플릿 © @행복한윤쌤', html)
         self.assertIn('시점 고정', app.read_text(encoding='utf-8'))
+        self.assertIn('Blender 정밀 렌더 시작하기', app.read_text(encoding='utf-8'))
+        self.assertIn('"surroundings"', html)
+        self.assertNotIn('launchHelp', html)
+        self.assertNotIn('renderOpen', html)
         self.assertFalse(re.search('사진 등록|시점 고정|업로드하기|렌더|indexedDB|127.0.0.1', html))
         self.assertEqual(list(self.web.iterdir()), [public])
         with self.assertRaises(FileExistsError):
@@ -47,9 +51,26 @@ class Project(unittest.TestCase):
     def test_public_input_fields(self):
         self.data['name'] = '연습학교 </script>'
         self.data['internalMemo'] = 'PRIVATE_NOT_FOR_PUBLICATION'
+        self.data['surroundings']['memo'] = 'PRIVATE_NOT_FOR_PUBLICATION'
         page = build(self.data, self.local).read_text(encoding='utf-8')
         self.assertIn(r'연습학교 \u003c/script>', page)
         self.assertNotIn('PRIVATE_NOT_FOR_PUBLICATION', page)
+
+    def test_unsurveyed_background(self):
+        del self.data['surroundings']
+        html = build(self.data, self.local).read_text(encoding='utf-8')
+        site = json.loads(html.split('const SITE = ')[1].split(';\n</script>')[0])
+        self.assertEqual(site['blocks'], self.data['blocks'])
+        outer = site['surroundings']
+        self.assertTrue(outer['provisional'])
+        self.assertTrue(outer['trees'])
+        self.assertFalse(outer['buildings'])
+        self.assertEqual(len(outer['roads']), 2)
+
+    def test_invalid_road(self):
+        self.data['surroundings']['roads'] = [[0, 0, 0, 0, 10]]
+        with self.assertRaises(ValueError):
+            build(self.data, self.local)
 
     def test_data_validation(self):
         with self.assertRaises(ValueError):

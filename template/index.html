@@ -16,6 +16,26 @@ const SITE = {
   // 운동장과 도로 [중심 X, 중심 Y, 폭, 깊이]. 동쪽이 +X, 북쪽이 +Y입니다.
   field: [-22, -12, 83, 46],
   road: [0, -50, 158, 10],
+  // 연습 학교의 가상 배경. 학교별 제작 시 실제 자료로 교체합니다.
+  surroundings: {
+    provisional:true,
+    roads:[[-79,-50,-380,-50,10],[79,-50,370,-50,10],[-99,-290,-99,360,8],
+      [102,-50,102,285,7],[-316,78,102,78,9],[102,78,340,154,9],
+      [87,-50,215,-328,7],[-99,-128,123,-128,7]],
+    parks:[[-145,7,65,86],[152,20,78,98],[25,-85,58,33],[-20,60,126,17]],
+    buildings:[[-135,-85,28,23,12],[-64,-91,36,29,14],[-29,-103,16,17,8],
+      [80,-96,21,23,10],[135,-18,18,22,9],[157,39,24,38,13],[-145,60,37,15,11],
+      [-69,110,36,27,14],[-12,112,38,17,10],[35,124,23,25,13],[78,110,22,28,14],
+      [-193,16,24,60,16],[-195,-89,45,31,10],[204,22,27,54,13],[15,-166,58,21,12],
+      [-175,117,49,24,14],[-134,147,23,40,10],[-41,170,65,20,15],
+      [-160,-157,32,25,9],[-53,-171,35,27,12],[81,-182,29,30,13],[185,-103,43,21,11]],
+    trees:Array.from({length:26},(_,i)=>[
+      [-90,-38+7*i,2.9],[93,-36+7*i,2.7],[-85+i*7,69,2.8],
+      [-86+i*6,-63,2.3],[-155+13*Math.sin(i),-29+i*3,3.8],
+      [131+10*Math.sin(i*1.7),i*2.6,3.3],
+      [-76+7*i,-142+Math.sin(i)*3,3.7],[-81+6*i,143+Math.cos(i)*3,3.4]
+    ]).flat()
+  },
   // [동 이름, 중심 X, 중심 Y, 폭, 깊이, 높이, 층수, 자료 출처 또는 추정 상태]
   blocks: [
     ['본관', -20, 27, 84, 15, 16, 4, '가상 예시, 크기 추정'],
@@ -150,9 +170,17 @@ a{display:inline-block;color:var(--ac);margin-top:14px;text-underline-offset:4px
 const $=id=>document.getElementById(id);
 const v=$('v'), g=v.getContext('2d'), map=$('mini').getContext('2d');
 const {name:school,address,note,blocks,field,road}=SITE, pick=$('pick');
+const outside=SITE.surroundings||{roads:[],parks:[],trees:[],buildings:[],provisional:true};
+const neighbors=outside.buildings.map((row,i)=>[null,...row,i]);
+const nearbyTrees=outside.trees.map(row=>[false,...row]);
+const streets=outside.roads.map(([x,y,u,t,width])=>{
+  const dx=u-x,dy=t-y,len=Math.hypot(dx,dy);
+  return {x,y,len,width,angle:Math.atan2(dy,dx),nx:-dy/len,ny:dx/len,dx,dy};
+});
 $('heading').textContent=$('name').textContent=document.title=school+' 가상 캠퍼스';
 $('addr').textContent=[address,note].filter(Boolean).join(' / ');
-$('note').textContent=note;
+$('note').textContent=note+(outside.provisional?' / 주변은 임시 배경':'');
+$('addr').textContent+=outside.provisional?' / 학교 밖은 임시 배경입니다.':' / 이웃 건물은 윤곽만 표시합니다.';
 const valid=u=>{
   try{
     const q=new URL(u);
@@ -245,10 +273,17 @@ function draw(){
   function round(f,x,y,u,t,r){
     g.beginPath();g.roundRect(x-u/2,y-t/2,u,t,r);g.fillStyle=f;g.fill();
   }
-  for(let j=3;j>0;j--)round('#1a3c3710',centerX+2,centerY-4,spanX+4*j,spanY+4*j,3+j);
-  for(let j=4;j>=1;j--)round(color('#5a7562','#203839'),centerX-j*.42*s,centerY-j*.42*c,spanX,spanY,2);
+  pad(color(['#acbe96','#94ac88','#afa582','#dce4e5'][season],snow?'#526273':'#384e49'),centerX,centerY,12000,12000);
+  for(const park of outside.parks)round(color(['#93b77b','#71976a','#a19460','#c7d6d1'][season],'#283f39'),...park,4);
   round(color(['#b7ce90','#93b672','#b1ae73','#e6ece7'][season],snow?'#799094':'#466152'),centerX,centerY,spanX,spanY,2);
   round(color(snow?'#f2f4f0':'#dfd7c6','#697470'),centerX,centerY,spanX-16,spanY-19,3.5);
+  for(const layer of [0,1,2])for(const {x,y,len,width,angle} of streets){
+    g.save();g.translate(x,y);g.rotate(angle);
+    if(layer===0)pad(color(snow?'#e6ece7':'#d2cdbf','#526064'),len/2,0,len,width+4);
+    else if(layer===1)pad(color('#7e8584','#39434c'),len/2,0,len,width);
+    else if(width>=6)for(let j=1;j<len;j+=Math.max(8,len/160))rect('#efdfaa',j,-.1,Math.min(3.5,len-j),.2);
+    g.restore();
+  }
   pad(color('#777e7a','#343d48'),...road);
   for(let i=rx-rw/2;i<rx+rw/2-4;i+=7)rect('#f7eabc',i,ry,4,.4);
   for(const sign of [-1,1])pad('#ffedb780',rx,ry+sign*rt*.43,rw,.28);
@@ -266,18 +301,28 @@ function draw(){
   g.strokeRect(fx-W/2,fy-H/2,W,H);pad('#ffffffbf',fx,fy,.24,H);
   for(const sign of [-1,1])g.strokeRect(fx+sign*W/2,fy-H*.24,-sign*W*.12,H*.48);
   g.beginPath();g.arc(fx,fy,r*.21,0,7);g.stroke();
-  for(const [,x,y,w,t,h] of blocks){
+  for(const [,x,y,w,t,h] of blocks.concat(neighbors)){
     pad('#1e352f25',x+h*.22,y-h*.18,w+h*.44,t+h*.36);
     pad('#1f2e351f',x,y,w+1.5,t+1.5);
   }
-  for(const [,x,y,u] of trees){
+  for(const [,x,y,u] of trees.concat(nearbyTrees)){
     g.fillStyle='#1b342f32';g.beginPath();g.ellipse(x+1.6,y-1,u*1.14,u*.92,0,0,7);g.fill();
   }
   g.restore();
   const depth=([,x,y])=>y*c-x*s;
-  for(const B of blocks.concat(trees).sort((l,r)=>depth(r)-depth(l))){
+  for(const B of blocks.concat(trees,neighbors,nearbyTrees).sort((l,r)=>depth(r)-depth(l))){
     const [name,x,y,u,t,H,n]=B;
-    if(!name){
+    if(name===false){
+      const [l,m]=P(x,y,u+1);
+      if(l<-k*u||l>w+k*u||m<-k*u||m>h+k*u)continue;
+      rect('#685448',l-.22*k,m,.44*k,(u+1)*k*b);
+      g.fillStyle=color(['#85a677','#638864','#bd844d','#a0b5af'][season],'#29403b');
+      g.beginPath();g.arc(l,m,k*u,0,7);g.fill();
+      g.fillStyle='#ffffff19';g.beginPath();g.arc(l-k*u*.17,m-k*u*.22,k*u*.7,0,7);g.fill();
+      continue;
+    }
+    const neighbor=name===null;
+    if(name===''){
       const [l,m]=P(x,y,4.2);
       rect('#5a4434',l-.4*k,m,.8*k,4.2*k*b);
       const f=['#f2bbc3','#548953','#bd652e','#8aa3a2'][season];
@@ -292,12 +337,18 @@ function draw(){
     const face=(poly,f)=>{
       const path=new Path2D();
       poly.forEach(p=>path.lineTo(...p));path.closePath();
-      hits.push([path,B]);g.fillStyle=f;g.fill(path);
+      if(!neighbor)hits.push([path,B]);g.fillStyle=f;g.fill(path);
     };
     const top=corners.map(p=>P(...p,H)),base=corners.map(p=>P(...p));
     for(let i=0;i<4;i++){
       const j=(i+1)%4,[l,m]=base[i],len=i%2?t:u,dx=base[j][0]-l;
       if(dx<=0)continue;
+      if(neighbor){
+        face([base[i],base[j],top[j],top[i]],color(i%2?'#a5aca9':['#b8b4a8','#b8c1c0','#c8b9a7'][n%3],'#465059'));
+        g.save();g.transform(dx/len,(base[j][1]-m)/len,0,-k*b,l,m);
+        for(let z=0;z<Math.min(14,Math.floor(H/3.7));z++)rect(color('#85999e','#ebc987'),0,1.3+z*3.7,len,1);
+        g.restore();continue;
+      }
       face([base[i],base[j],top[j],top[i]],color(i%2?'#985743':'#bd7251','#514344'));
       g.save();g.transform(dx/len,(base[j][1]-m)/len,0,-k*b,l,m);
       rect(color('#f3e8cf','#847c68'),0,H-.45,len,.45);
@@ -312,6 +363,7 @@ function draw(){
       }
       g.restore();
     }
+    if(neighbor){face(top,color(snow?'#e8eeee':'#bdc7c6','#62727b'));continue}
     face(top,target===B?'#ffe7af':color('#f8f3de','#829195'));
     g.save();g.translate(...P(x,y,H));g.transform(c*k,s*a*k,s*k,-c*a*k,0,0);
     pad(color(snow?'#f6f7f1':'#ddd8c7','#677584'),0,0,u*.92,t*.88);
@@ -431,6 +483,17 @@ window.onresize();select();
 </script>
 <!-- LOCAL_BEGIN -->
 <style>
+#renderOpen.launchHelp{position:fixed;right:var(--side);top:calc(var(--top) + 76px);font-size:14px;background:var(--ac);color:#192f2c;font-weight:700;border-radius:15px;box-shadow:0 4px 20px #11222230}
+#renderOpen.launchHelp:hover{background:#ffcd73}
+.clean #renderOpen,body:has(#settings.open) #renderOpen{display:none}
+#launchHelp blockquote{margin:14px 0;padding:12px 14px;border-left:3px solid var(--ac);background:#ffffff0d;line-height:1.6;color:var(--ac)}
+#launchHelp code{display:block;font-size:13px;margin-top:8px;white-space:pre-wrap}
+@media(max-width:930px),(pointer:coarse) and (max-width:1366px){
+ #renderOpen.launchHelp{top:calc(var(--top) + 70px + clamp(96px,25vw,136px));font-size:13px}
+ body:has(#photoPanel:not([hidden])) #renderOpen{display:none}
+}
+@media(max-height:500px){#renderOpen.launchHelp{top:calc(var(--top) + 58px)}}
+@media(max-width:620px){#renderOpen.launchHelp .long{display:none}}
 #photoGuide{padding:10px 0 12px;margin-bottom:12px;border-bottom:1px solid #ffffff30}
 #photoGuide button,#photoGuide select{border-radius:10px;color:#e9f6f2;background:#28463f;font:inherit;padding:8px 10px;min-height:38px;border:1px solid #ffffff24;cursor:pointer;white-space:normal}
 #photoGuide button:hover{background:#38635a}
@@ -549,6 +612,30 @@ body.guideScene #photoNumberLabel{display:none}
 <script>
 if((location.protocol==='file:'&&!location.host)||
    (location.protocol==='http:'&&location.hostname==='127.0.0.1')){
+// The local server replaces this launch guide with the live render controls.
+const launchHelp=document.createElement('button');
+launchHelp.id='renderOpen';launchHelp.className='launchHelp';
+launchHelp.setAttribute('aria-haspopup','dialog');
+launchHelp.setAttribute('aria-label','Blender 정밀 렌더 시작하기');
+launchHelp.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4ZM4 16l5-6 4 4 3-3 4 5"/><circle cx="15" cy="8" r="1"/></svg><span><span class="long">Blender </span>정밀 렌더<span class="long"> 시작하기</span></span>';
+launchHelp.onclick=()=>{
+ stop();settings();
+ const dialog=document.createElement('dialog');
+ dialog.id='launchHelp';dialog.setAttribute('aria-labelledby','launchHeading');
+ dialog.innerHTML=`
+ <h2 id="launchHeading">제작용 로컬 앱으로 열기<button type="button" aria-label="닫기" autofocus>✕</button></h2>
+ <p>고화질 사진을 만들려면 이 학교의 앱과 Blender를 연결해야 합니다. 작업하던 GPT 대화에 아래 문장을 보내세요.</p>
+ <blockquote>이 학교의 제작용 로컬 앱을 열어 줘. Blender가 없으면 설치하고 정밀 렌더 버튼을 연결해 줘.</blockquote>
+ <p>새로 열린 앱에서 구도를 맞추고 ‘Blender 정밀 렌더 시작하기’를 눌러 고화질 1920px를 선택하세요.</p>
+ <details><summary>직접 실행하는 방법</summary>
+ <p>저장소 폴더에서 아래 명령을 실행하세요. 학교 폴더가 다르면 경로를 바꿔 주세요.</p>
+ <strong>Windows</strong><code>py -3 -B tools/setup.py --install --launch --index ../school/index.html</code>
+ <p>macOS에서는 맨 앞의 py -3을 python3으로 바꾸세요.</p></details>
+ <p>앱 주소가 바뀌면 등록한 사진이 따라오지 않습니다. 먼저 사진 등록에서 ‘원본과 기록 ZIP’을 보관하세요.</p>`;
+ dialog.querySelector('button').onclick=()=>dialog.close();
+ dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();
+};
+document.body.append(launchHelp);
 // Self-contained so the teaching template can use the same reader offline.
 // Files supply only labels and numeric camera vectors. No embedded PDF code runs.
 function setupGuide({root,school,address,sample,legacy,valid,existing,onStep,onExit,selected}) {
@@ -557,7 +644,7 @@ function setupGuide({root,school,address,sample,legacy,valid,existing,onStep,onE
  <div id="guideOpen">
   <button type="button" id="guideLoad">촬영 지시서 업로드</button>
   <input hidden id="guideFile" type="file" accept=".json,.pdf,application/pdf,application/json">
-  <small>촬영 위치가 담긴 PDF 또는 JSON을 선택하세요.</small>
+  <small>학교 모습을 더 정확히 담으려면 지시서대로 찍어 주세요. PDF나 JSON을 연 뒤 화면의 번호에 맞는 사진을 올리세요.</small>
   <button type="button" id="guideSample"></button>
  </div>
  <div id="guideActive" hidden>
@@ -569,7 +656,7 @@ function setupGuide({root,school,address,sample,legacy,valid,existing,onStep,onE
  <div id="guideMessage" role="status"></div>`;
  const file=$('guideFile'),menu=$('guideStep'),message=$('guideMessage');
  $('guideSample').textContent=sample.name;
- let shots=[],done=new Set(),index=-1,pending=false,token=0;
+ let shots=[],done=new Set(),index=-1,pending=false,token=0,practice=false;
  const current=()=>shots[index];
  const same=(a,b)=>typeof a==='string'&&a.trim().normalize('NFC')===b.trim().normalize('NFC');
  const point=v=>Array.isArray(v)&&v.length===3&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<=10000);
@@ -621,7 +708,8 @@ function setupGuide({root,school,address,sample,legacy,valid,existing,onStep,onE
   $('guidePrev').disabled=i===0;
   $('guideNext').disabled=i===shots.length-1&&done.size===shots.length;
   $('guideNext').textContent=i===shots.length-1?'남은 장면 찾기':saved?'다음':'건너뛰기';
-  message.textContent=notice+(done.size===shots.length?'모든 사진을 등록했습니다.':saved?'이미 등록한 장면입니다.':'');
+  const next=practice?'이제 학교 촬영 지시서를 열어 보세요.':'수정할 곳을 GPT에 번호별로 알려 주세요. 사진은 자동 전송되지 않으니 공유를 허용받은 사진만 대화에 첨부하세요.';
+  message.textContent=notice+(done.size===shots.length?'모든 사진을 등록했습니다. '+next:saved?'이미 등록한 장면입니다.':'');
   onStep(shot,saved);
  }
  async function start(f,prepared=sample.plan){
@@ -633,7 +721,7 @@ function setupGuide({root,school,address,sample,legacy,valid,existing,onStep,onE
    if(request!==token)return;
    const registered=await existing(list);
    if(request!==token)return;
-   shots=list;done=registered;
+   shots=list;done=registered;practice=!f&&prepared===sample.plan;
    menu.replaceChildren(...shots.map((s,i)=>new Option(s.title,String(i))));
    $('guideOpen').hidden=true;$('guideActive').hidden=false;
    show(Math.max(0,shots.findIndex((_,i)=>!done.has(i))));
@@ -841,18 +929,22 @@ function setupGuide({root,school,address,sample,legacy,valid,existing,onStep,onE
       pen.closePath();pen.fillStyle=color;pen.fill();
     }
     const rect=(color,u,v,w,h,k=0)=>face([[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[u+i*w/2,v+j*h/2,k]),color);
+    for(const park of outside.parks)rect(night?'#283f39':winter?'#c7d6d1':'#71976a',...park);
+    for(const {x:ax,y:ay,dx,dy,nx,ny,width} of streets)
+      face([[0,-1],[1,-1],[1,1],[0,1]].map(([q,j])=>[ax+dx*q+j*nx*width/2,ay+dy*q+j*ny*width/2]),night?'#39434c':'#7e8584');
     rect(night?'#45454d':'#80868b',...road);
     rect(night?'#674751':'#bc6f50',...field);
     rect(night?'#385641':winter?'#eff6f8':'#7eae72',fx,fy,fw*.86,ft*.83);
     rect('#f6f3df',fx,fy,.15,ft*.8);
     rect(night?'#797060':'#d6cbbb',gate,ry+rt/2+6,9,12);
     const distance=([,u,v,w,h])=>Math.hypot(Math.max(0,Math.abs(u-x)-w/2),Math.max(0,Math.abs(v-y)-h/2));
-    for(const [,u,v,w,h,height,floors] of [...blocks].sort((l,r)=>distance(r)-distance(l))){
+    for(const [name,u,v,w,h,height,floors] of blocks.concat(neighbors).sort((l,r)=>distance(r)-distance(l))){
       for(const [ux,uy,len,ex,ey,nx,ny,side] of [
         [u-w/2,v-h/2,w,1,0,0,-1,0],[u+w/2,v-h/2,h,0,1,1,0,1],
         [u+w/2,v+h/2,w,-1,0,0,1,2],[u-w/2,v+h/2,h,0,-1,-1,0,3]]){
         if((x-ux)*nx+(y-uy)*ny<=0)continue;
         const panel=(left,bottom,right,top,fill)=>face([[left,bottom],[right,bottom],[right,top],[left,top]].map(([d,k])=>[ux+ex*d,uy+ey*d,k]),fill);
+        if(name===null){panel(0,0,len,height,night?'#465059':side%2?'#a5aca9':'#c8b9a7');continue}
         panel(0,0,len,height,night?'#4a3f43':side%2?'#9e5541':'#c77652');
         panel(0,height-.35,len,height,night?'#8b8069':'#f7e9d1');
         const n=Math.max(1,Math.min(100,Math.floor(len/3))),dw=len/n,dh=height/floors;
@@ -987,7 +1079,7 @@ function setupGuide({root,school,address,sample,legacy,valid,existing,onStep,onE
       else{
         clearInputs();freeze(null);
         marks=[];cursor=null;points.open=false;plot();
-        statusLine.textContent=id+' 사진과 시점을 이 브라우저에 저장했습니다.';
+        statusLine.textContent=id+' 사진과 시점을 이 브라우저에 저장했습니다. GPT에 '+id+'번에서 고칠 점을 알려 주세요. 사진은 자동으로 전송되지 않습니다.';
       }
       await refresh();
     }catch(e){

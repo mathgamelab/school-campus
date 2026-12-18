@@ -13,6 +13,7 @@ import webbrowser
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from landscape import surroundings
 
 HERE = Path(__file__).resolve().parent
 OUTPUT = Path.home() / 'School-Campus-Renders'
@@ -84,6 +85,7 @@ def validate(data):
     site, target = rect(data['site']), coords(c['target'], 3)
     extent = max(2000, math.dist(site[:2], target[:2]) + math.hypot(*site[2:]) + abs(target[2]) + 500)
     return dict(blocks=blocks, trees=trees, field=rect(data['field']), road=rect(data['road']),
+                surroundings=surroundings(data.get('surroundings'), site, data['road']),
                 site=site, target=target, distance=extent, yaw=number(c['yaw'], -1e8, 1e8),
                 tilt=number(c['tilt'], .01, 1.57), scale=max(w, h), night=c['night'], season=season,
                 size=[round(edge * dim / max(w, h)) for dim in (w, h)])
@@ -200,7 +202,7 @@ class Handler(BaseHTTPRequestHandler):
         engine = self.server.engine
         try:
             length = int(self.headers.get('Content-Length', '0'))
-            if not 0 < length <= 65536:
+            if not 0 < length <= 256 * 1024:
                 return self.reply(413)
             payload = json.loads(self.rfile.read(length))
             if self.path == '/render':

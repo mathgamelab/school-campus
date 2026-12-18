@@ -65,6 +65,7 @@ def attach(data, printable, output):
         raise ValueError('완성한 지시서가 24MB를 넘습니다. 그림을 줄여 주세요.')
     with output.open('xb') as stream:
         stream.write(updated)
+    return json.loads(payload)['shots'][0]
 
 
 if __name__ == '__main__':
@@ -73,5 +74,11 @@ if __name__ == '__main__':
     parser.add_argument('pdf', type=Path, help='같은 번호를 쓴 인쇄용 PDF')
     parser.add_argument('output', type=Path, help='앱에서 열 새 PDF')
     args = parser.parse_args()
-    attach(json.loads(args.json.read_text(encoding='utf-8-sig')), args.pdf, args.output)
+    first = attach(json.loads(args.json.read_text(encoding='utf-8-sig')), args.pdf, args.output)
     print(args.output)
+    print('학교 모델을 다듬기 위해 촬영 지시서에 따라 사진을 찍어 주세요.')
+    print(first['id'], first['where'], first['look'])
+    print('한 화면에 담을 것', first['include'])
+    print(f"사진을 {first['id']}.jpg처럼 번호에 맞춰 저장해 주세요.")
+    print('로컬 앱의 사진 등록 → 촬영 지시서 업로드에서 이 PDF를 열고 같은 번호에 사진을 올려 주세요.')
+    print('사진은 GPT에 자동 전송되지 않습니다. 대화에 번호와 고칠 점을 알려 주세요.')

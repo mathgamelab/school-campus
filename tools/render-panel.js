@@ -1,6 +1,7 @@
 // local_app.py injects this script only into the single loopback page it serves.
 (() => {
   if (location.hostname !== '127.0.0.1' || typeof window.campusCamera !== 'function') return;
+  document.querySelector('#renderOpen.launchHelp')?.remove();
   const style = document.createElement('style');
   style.textContent = `
     #renderOpen {position:fixed;right:var(--side);top:calc(var(--top) + 76px);font-size:14px;
@@ -106,7 +107,7 @@
         running: '렌더 중입니다. 이 창을 닫아도 시작할 때 고정한 구도로 계속 렌더합니다.',
         stopping: '렌더를 중지하고 있습니다.',
         cancelled: '렌더를 중지했습니다.',
-        done: '저장 완료\n' + file,
+        done: '저장 완료\n' + file + '\n\n웹에서 함께 보려면 학교의 외관 공유 허가를 받은 뒤 GPT에 “@Sites 승인한 외관만 ChatGPT Sites에 비공개로 배포해 줘”라고 요청하세요.',
         error: '렌더에 실패했습니다. 터미널에서 Blender 메시지를 확인하세요.',
         full: '저장 공간을 512MB 이상 확보하세요.',
         missing: 'Blender 4.5 이상을 설치한 뒤 로컬 서버를 다시 실행하세요. 설치 위치가 다르면 BLENDER_PATH에 실행 파일을 지정하세요.'
@@ -137,7 +138,7 @@
     const {building, ...view} = camera;
     request('render', {
       camera: view, edge, confirmed: edge >= 3840,
-      site: [centerX, centerY, spanX, spanY], road, field,
+      site: [centerX, centerY, spanX, spanY], road, field, surroundings: SITE.surroundings,
       blocks: blocks.map(row => row.slice(1, 7)), trees: trees.map(t => t.slice(1, 4))
     });
   };

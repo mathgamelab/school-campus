@@ -14,7 +14,8 @@ def export(source, destination):
     public = re.sub(re.escape(START) + r'.*?' + re.escape(END), '', text, flags=re.S)
     for token in ('LOCAL_BEGIN', 'LOCAL_END', 'indexeddb', 'campusCamera', 'photoPanel',
                   'photoGuide', 'guideCanvas', 'CAMPUS_GUIDE_V1', '촬영 지시서 업로드',
-                  '업로드하기', 'render-panel.js', 'type="file"', 'data:image/', '127.0.0.1'):
+                  '업로드하기', 'render-panel.js', 'renderOpen', 'launchHelp', 'tools/setup.py',
+                  'type="file"', 'data:image/', '127.0.0.1'):
         if token.lower() in public.lower():
             raise ValueError(f"공개본에서 검토할 항목을 발견했습니다. {token}")
     destination.mkdir(parents=True, exist_ok=True)
