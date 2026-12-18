@@ -45,13 +45,15 @@
 
 ## 3. GPT가 모형을 탐색하고 촬영 지시서를 만든다
 
-현재 화면에서 방향을 돌리고 확대해 정문, 운동장, 건물 사이, 현관과 계단을 살핀다. 앱이 지원하는 범위에서 직접 움직이고 점검한다. 도구가 없으면 근거와 한계를 밝힌다. 1~3곳에 대한 촬영 지시서를 인쇄용 한 장과 번호 목록으로 만들어 전달한다. 촬영 위치와 바라볼 곳, 공통 기준물, 고칠 이유, 파일명을 넣는다. 예를 들어 E02는 E02.jpg로 받는다. 필요한 사진이 없으면 더 요청하지 않는다.
+현재 화면에서 방향을 돌리고 확대해 정문, 운동장, 건물 사이, 현관과 계단을 살핀다. 앱이 지원하는 범위에서 직접 움직이고 점검한다. 도구가 없으면 근거와 한계를 밝힌다. 1~3곳에 대한 촬영 지시서를 인쇄용 한 장으로 만든다. 인쇄본과 같은 순서로 촬영 번호, 카메라 위치와 목표점을 JSON에 기록한다. 지시서 도구로 좌표를 넣은 PDF와 예비 JSON을 만들고, 로컬 앱에서 PDF를 직접 열어 각 구도를 검토한 뒤 교사에게 전달한다. 촬영 위치와 바라볼 곳, 공통 기준물, 고칠 이유, 파일명을 넣는다. 예를 들어 E02는 E02.jpg로 받는다. 필요한 사진이 없으면 더 요청하지 않는다.
 
 기본 제작자는 교사다. 교사가 해밀고에서 그랬듯 직접 찍을 수 있다. 학생회와의 공동 촬영은 선택지로 짧게 한 번 제안할 수 있다. 참여 여부와 관계없이 제작을 이어 간다. 수업 시간표와 학생 평가를 제작 절차에 넣지 않는다.
 
 ## 4. 사진을 로컬 앱의 같은 시점에 등록하고 고친다
 
-지시서 번호나 교사가 직접 찍은 X01 같은 번호를 쓴다. 화면의 위치, 방향과 확대를 맞추고 사진 등록에서 시점 고정을 누른다. 배치도에는 서 있던 곳과 바라본 곳을 차례로 표시할 수 있다. 메모와 사진을 선택한 뒤 업로드하기를 누른다. 사진은 로컬 브라우저에만 보관한다. 저장된 사진을 외부에 자동 전송하지 않는다. 받은 사진은 파일명과 촬영 메모를 먼저 대조한다. 허용된 설명만 있을 때도 수정한다. 같은 시점의 수정 전후를 보여 주고 남은 질문에 한해 3단계를 반복한다.
+두 방식 모두 제공한다. 사진 등록에서 촬영 지시서 업로드를 누르면 PDF 또는 JSON을 읽고 촬영 번호 순서대로 장면과 안내가 뜬다. 사진 저장에 성공해야 다음 장면으로 넘어간다. 건너뛴 번호는 다시 고를 수 있다. 같은 파일을 다시 열면 아직 등록하지 않은 사진부터 이어 간다.
+
+지시서에 없는 사진은 직접 등록한다. 화면의 위치, 방향과 확대를 맞추고 사진 등록에서 시점 고정을 누른다. X01처럼 새 번호를 쓴다. 배치도에는 서 있던 곳과 바라본 곳을 차례로 표시할 수 있다. 메모와 사진을 선택한 뒤 업로드하기를 누른다. 사진은 로컬 브라우저에만 보관한다. 저장된 사진을 외부에 자동 전송하지 않는다. 받은 사진은 파일명과 촬영 메모를 먼저 대조한다. 허용된 설명만 있을 때도 수정한다. 같은 시점의 수정 전후를 보여 주고 남은 질문에 한해 3단계를 반복한다.
 
 ## 5. 정밀 렌더 기능을 모델에 연결한다
 
@@ -222,10 +224,51 @@ AI는 시작 안내에 따라 대상 학교부터 확인한다. 동명 학교가
 
 가능하면 지시서에는 촬영 위치를 점으로, 방향을 화살표로 표시한다. 파일의 확장자를 바꿔 이미지 형식을 위장하지 않는다. PNG는 E02.png로 보내고 추가 사진은 E02_2.jpg로 정한다. 지시서에 없던 곳은 X01부터 시작한다. EXIF 위치 정보 없이도 이해할 수 있게 ‘운동장 끝에서 강당 쪽’처럼 쓴다. 촬영할 수 없으면 ‘건너뜀’으로 남긴다.
 
-1. 로컬 앱에서 화면을 끌어 각도를 맞추고 Shift와 드래그로 이동한다. 휠로 확대한다. 휴대폰은 한 손가락으로 회전하고 두 손가락으로 이동하거나 확대한다.
-2. **사진 등록 → 시점 고정**을 누른다. 기본 앱은 직교투영으로 건물을 내려다본다. 현장의 눈높이와 완전히 같은 원근감은 보행 모드에서 추가로 맞춘다. **배치도에 촬영 위치 표시**를 열어 실제로 선 곳과 바라본 곳을 차례로 찍는다. 위치가 불확실하면 메모만 남긴다.
-3. 촬영 번호, 메모와 사진을 확인한 뒤 **업로드하기**를 누른다. 기본 앱은 현재 주소와 브라우저의 IndexedDB에 보관한다. **시점 보기**로 화면을 복원한다. 주소, 프로필, 기기를 바꾸거나 브라우저 데이터를 지우기 전에는 **원본과 기록 ZIP**을 개인 보관용으로 저장한다. **기록 JSON**에도 위치와 메모가 있다.
-4. 앱은 사진을 GPT로 자동 전송하지 않는다. 자료 관리 안내를 따라 허용된 사진과 그 사진에 해당하는 메모만 별도로 전달한다. 전체 백업을 대화에 첨부하지 않는다. 첨부 순서에 의존하지 말고 지시서, 파일 이름, 번호가 다르면 해당 사진의 위치부터 재확인한다.
+### 제작자가 지시서를 만들 때
+
+GPT는 같은 자료에서 인쇄할 표와 앱이 읽을 장면 목록을 만든다. 교사에게 좌표 입력을 맡기지 않는다. 모형에서 안전하게 설 수 있는 위치를 골라 각 구도를 직접 확인한다. 번호는 01, 02 또는 E01, E02처럼 문자열로 붙인다. 인쇄물과 JSON 배열의 순서를 일치시킨다. 한 자리에서 두 방향을 찍을 때는 `from`을 그대로 두고 `to`만 바꾼다.
+
+아래 값은 예시 학교의 연습용 장면이다. 실제 작업에서는 학교명과 확인한 주소, 모형의 좌표, 촬영 설명을 모두 바꾼다. `from`은 카메라 렌즈의 위치이고 `to`는 화면 가운데에 놓을 지점이다. 각 숫자는 로컬 모형의 원점에서 동쪽, 북쪽, 높이 순으로 잰 미터 값이다.
+
+```json
+{
+  "version": 1,
+  "school": "가온별고등학교",
+  "address": "가상 학교 예시, 주소 미확인",
+  "shots": [
+    {
+      "id": "E01", "title": "본관 현관",
+      "from": [-22, -12, 1.5], "to": [-20, 27, 6],
+      "where": "운동장 가운데 흰 선 위에 섭니다.",
+      "look": "본관 현관을 정면으로 바라봅니다.",
+      "include": "현관 양옆 창문과 지붕선"
+    },
+    {
+      "id": "E02", "title": "별관으로 이어지는 길",
+      "from": [-22, -12, 1.5], "to": [42, 19, 5],
+      "where": "E01과 같은 자리입니다.",
+      "look": "오른쪽으로 돌아 별관을 바라봅니다.",
+      "include": "본관 끝과 별관 사이의 길"
+    }
+  ]
+}
+```
+
+제작자는 학교별 비공개 작업 폴더에 `shots.json`과 `print.pdf`를 만든다. 저장소에서 다음 명령으로 좌표를 담은 새 PDF를 만든다. 암호와 서명이 없는 인쇄용 원본을 쓴다. 지시서는 공개 저장소와 웹 배포 폴더에 넣지 않는다.
+
+```sh
+python3 tools/photo_guide.py ../work/shots.json ../work/print.pdf ../work/guide.pdf
+```
+
+앱에서 `guide.pdf`를 열어 첫 장면과 마지막 장면, 사진 저장과 건너뛰기를 시험한다. 인쇄용 표의 번호와 구도를 대조하고 문제가 있으면 파일을 고친다. 교사에게는 **guide.pdf 한 파일로 시작**하도록 안내한다. PDF를 다시 인쇄해 저장하면 좌표가 사라질 수 있어 `shots.json`도 함께 보관한다. 기본 앱은 외관용이며 실내 지시서는 허가받은 실내 모형의 좌표계를 확인한 뒤 별도로 만든다.
+
+### 교사가 사진을 등록할 때
+
+1. **지시서에 있는 사진**은 로컬 앱에서 **사진 등록 → 촬영 지시서 업로드**를 누르고 받은 PDF를 연다. 첫 장면과 번호를 보고 해당 사진을 고른다. 메모를 확인하고 **업로드하기**를 누르면 다음 장면이 뜬다. PDF가 열리지 않으면 함께 받은 JSON을 고른다.
+2. **건너뛰기**를 누르면 사진이 없는 곳을 나중에 채울 수 있다. 목록에서 원하는 번호를 다시 고르거나 같은 브라우저에서 지시서를 다시 연다. 이미 저장한 사진은 그대로 남는다.
+3. **지시서에 없는 사진**은 **직접 등록으로**를 누르거나 처음부터 지시서를 열지 않고 등록한다. 화면을 끌어 각도를 맞추고 Shift와 드래그로 이동한다. 휠로 확대한다. 휴대폰은 한 손가락으로 회전하고 두 손가락으로 이동하거나 확대한다. **시점 고정**을 누르고 X01 같은 번호와 메모를 넣어 사진을 올린다. **배치도에 촬영 위치 표시**를 열면 실제로 선 곳과 바라본 곳도 표시할 수 있다.
+4. 기본 앱은 현재 주소와 브라우저의 IndexedDB에 사진과 기록을 보관한다. 주소, 프로필, 기기를 바꾸거나 브라우저 데이터를 지우기 전에 **원본과 기록 ZIP**을 개인 보관용으로 저장한다. **기록 JSON**에도 위치와 메모가 있다.
+5. 앱은 사진을 GPT로 자동 전송하지 않는다. 자료 관리 안내를 따라 허용된 사진과 해당 메모만 별도로 전달한다. 전체 백업을 대화에 첨부하지 않는다. 지시서, 파일 이름, 번호가 다르면 해당 사진의 위치부터 재확인한다.
 
 사람이 지나가면 기다리고 도로, 계단 통행로, 높은 곳, 출입 제한 구역에서는 구도를 만들기 위해 무리하지 않는다. 화장실 내부는 촬영하지 않는다. 얼굴과 유리 반사, 이름표, 게시물, 송장, 차량 번호, 화면, 위치 정보가 남은 파일은 업로드하지 않는다. 한 장으로도 판단하기 어렵거나 촬영할 수 없으면 손그림이나 짧은 설명을 받는다.
 
@@ -299,7 +342,7 @@ HTML 한 파일에 데이터와 그림, 조작을 모두 담는다. 외부 글�
 
 ## 교사용 사진 등록과 출력
 
-로컬에서는 사진 등록 순서를 따른다. 촬영 번호와 시점을 묶고 지도에 표시한 두 점과 방향을 저장한다. 사진을 고르는 동안 모형이 돌지 않게 한다. 정밀 렌더는 로컬 실행 도구에서만 열 수 있다. 공개본은 사진 패널, 파일 선택, 브라우저 사진 저장 코드, 렌더 기능과 내려받기 메뉴를 제거한다. 학교별 추가 로컬 기능은 제작 전용 구역 안에 둔다. 실내 자료는 처음부터 별도 보관한다.
+로컬에서는 사진 등록 순서를 따른다. 사진 등록 패널에 **촬영 지시서 업로드**와 **직접 등록하기**를 함께 둔다. 지시서의 각 번호에 맞춰 촬영 구도를 보여 주고 저장하면 다음 미등록 번호로 넘긴다. 직접 등록할 때는 교사가 시점을 고정한다. 촬영 번호, 시점, 지도에 표시한 두 점과 방향을 저장한다. 사진을 고르는 동안 모형이 돌지 않게 한다. 정밀 렌더는 로컬 실행 도구에서만 열 수 있다. 공개본은 사진 패널, 파일 선택, 브라우저 사진 저장 코드, 렌더 기능과 내려받기 메뉴를 제거한다. 학교별 추가 로컬 기능은 제작 전용 구역 안에 둔다. 실내 자료는 처음부터 별도 보관한다.
 
 ## 학교명과 제작자 표시
 
@@ -925,6 +968,38 @@ window.onresize();select();
 </script>
 <!-- LOCAL_BEGIN -->
 <style>
+#photoGuide{padding:10px 0 12px;margin-bottom:12px;border-bottom:1px solid #ffffff30}
+#photoGuide button,#photoGuide select{border-radius:10px;color:#e9f6f2;background:#28463f;font:inherit;padding:8px 10px;min-height:38px;border:1px solid #ffffff24;cursor:pointer;white-space:normal}
+#photoGuide button:hover{background:#38635a}
+#photoGuide button:disabled{opacity:.45;cursor:default}
+#photoGuide #guideLoad,#photoGuide #guideSample,#photoGuide select{width:100%;display:block;margin:6px 0}
+#photoGuide #guideLoad{background:#a2ead2;color:#10342a;font-weight:700}
+#photoGuide .guideRow{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#photoGuide .guideRow b{flex:1;color:#a2ead2;font-variant-numeric:tabular-nums}
+#photoGuide .guideRow button{flex:1}
+#photoGuide #guideBrief{font-size:14px;white-space:pre-line;line-height:1.6;margin:8px 0}
+#guideMessage:not(:empty){padding:8px 0 0;color:#ffe7af;line-height:1.5}
+
+#photoGuide select{max-width:none;min-width:0}
+#photoGuide #guideSample{font-size:13px}
+#photoPanel #photoGuide small{display:block}
+#guideView{display:none;position:fixed;inset:0 0 0 360px;align-items:center;justify-content:center;background:#142524;flex-direction:column;gap:10px}
+#guideCanvas{display:block;width:min(calc(100vw - 395px),118dvh);height:auto;border-radius:12px}
+#guideCaption{font-size:14px;color:#d7f0e6;padding-inline:10px;max-width:100%;overflow-wrap:anywhere}
+body.guideScene{background:#142524;min-height:100dvh}
+body.guideScene #guideView{display:flex}
+body.guideScene :is(header,footer,#v,#mini,#renderOpen,#manualPhoto,#photoPoints,#photoToggle,#photoPanel section){display:none!important}
+body.guideScene #photoDesk{top:50%;transform:translateY(-50%);left:14px}
+body.guideScene #photoPanel{margin:0;max-height:96dvh;width:333px}
+body.guideScene #photoGuide{padding-top:0}
+body.guideScene #photoNumberLabel{display:none}
+@media(max-width:800px){
+ body.guideScene #guideView{inset:0 0 auto;height:36dvh;gap:4px}
+ body.guideScene #guideCanvas{width:min(96vw,41dvh)}
+ body.guideScene #guideCaption{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px}
+ body.guideScene #photoDesk{inset:36dvh 6px 0;transform:none;max-width:none}
+ body.guideScene #photoPanel{height:calc(64dvh - 6px);width:100%}
+}
 #photoDesk{position:fixed;left:var(--side);top:calc(var(--top) + 76px);font-size:14px;max-width:calc(100vw - 2 * var(--side));z-index:3}
 #photoToggle,#photoPanel{background:var(--pane);border:1px solid var(--line);box-shadow:0 4px 20px #11222220;border-radius:15px}
 #photoToggle{color:var(--ac)}
@@ -970,15 +1045,19 @@ window.onresize();select();
  #photoPanel .touchHint{display:none}
 }
 </style>
+<div id="guideView"><canvas id="guideCanvas" width="1200" height="900" aria-label="촬영 위치에서 본 학교 모형"></canvas><b id="guideCaption"></b></div>
 <aside id="photoDesk" hidden aria-label="로컬 사진 등록">
  <button id="photoToggle" aria-expanded="false" aria-controls="photoPanel">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg>
   <span>사진 등록</span>
  </button>
  <div id="photoPanel" hidden>
-  <b>촬영한 방향으로 화면 맞추기</b>
+  <div id="photoGuide"></div>
+  <div id="manualPhoto">
+  <b>직접 등록하기</b>
   <p><span class="desktopHint">드래그로 각도를 바꾸고 Shift를 누른 채 드래그해 이동하세요. 휠로 확대할 수 있어요. </span><span class="touchHint">패널을 접고 한 손가락으로 회전하거나 두 손가락으로 이동하고 확대하세요.</span></p>
   <button id="freeze">시점 고정</button>
+  </div>
   <details id="photoPoints">
    <summary id="pointsSummary">배치도에 촬영 위치 표시 (선택)</summary>
    <p id="pointHint">① 내가 서 있던 곳, ② 바라본 곳 순서로 누르세요. 위치가 모호하면 메모만 남겨도 됩니다.</p>
@@ -988,7 +1067,7 @@ window.onresize();select();
    <button id="resetPoints" disabled>다시 표시</button>
   </details>
   <form id="photoForm">
-   <label>촬영 번호<input id="photoNumber" placeholder="예) E03" required maxlength="40" pattern="[a-zA-Z0-9가-힣_\-]+" title="한글, 영문, 숫자, 밑줄, 붙임표를 사용하세요."></label>
+   <label id="photoNumberLabel">촬영 번호<input id="photoNumber" placeholder="예) E03" required maxlength="40" pattern="[a-zA-Z0-9가-힣_\-]+" title="한글, 영문, 숫자, 밑줄, 붙임표를 사용하세요."></label>
    <label>메모<input id="photoMemo" placeholder="예) 운동장에서 본관 현관을 바라봄" maxlength="300" required></label>
    <label>사진 선택<input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp" required></label>
    <img id="photoPreview" hidden alt="등록할 사진 미리보기">
@@ -1007,6 +1086,130 @@ window.onresize();select();
 <script>
 if((location.protocol==='file:'&&!location.host)||
    (location.protocol==='http:'&&location.hostname==='127.0.0.1')){
+// Self-contained so the teaching template can use the same reader offline.
+// Files supply only labels and numeric camera vectors. No embedded PDF code runs.
+function setupGuide({root,school,address,sample,legacy,valid,existing,onStep,onExit,selected}) {
+ const $=id=>root.querySelector('#'+id);
+ root.innerHTML=`
+ <div id="guideOpen">
+  <button type="button" id="guideLoad">촬영 지시서 업로드</button>
+  <input hidden id="guideFile" type="file" accept=".json,.pdf,application/pdf,application/json">
+  <small>촬영 위치가 담긴 PDF 또는 JSON을 선택하세요.</small>
+  <button type="button" id="guideSample"></button>
+ </div>
+ <div id="guideActive" hidden>
+  <div class="guideRow"><b id="guideCount"></b><button type="button" id="guideExit">직접 등록으로</button></div>
+  <select id="guideStep" aria-label="촬영 장면 선택"></select>
+  <p id="guideBrief"></p>
+  <div class="guideRow"><button type="button" id="guidePrev">이전</button><button type="button" id="guideNext">다음</button></div>
+ </div>
+ <div id="guideMessage" role="status"></div>`;
+ const file=$('guideFile'),menu=$('guideStep'),message=$('guideMessage');
+ $('guideSample').textContent=sample.name;
+ let shots=[],done=new Set(),index=-1,pending=false,token=0;
+ const current=()=>shots[index];
+ const same=(a,b)=>typeof a==='string'&&a.trim().normalize('NFC')===b.trim().normalize('NFC');
+ const point=v=>Array.isArray(v)&&v.length===3&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<=10000);
+ function parse(plan) {
+  if(!plan||plan.version!==1||!Array.isArray(plan.shots)||!plan.shots.length||plan.shots.length>200)
+   throw Error('번호가 붙은 장면이 1~200개인 촬영 지시서를 선택하세요.');
+  if(!same(plan.school,school)||(address&&plan.address!==undefined&&!same(plan.address,address)))
+   throw Error('이 학교의 지시서인지 학교명과 주소를 확인하세요.');
+  const ids=new Set();
+  return plan.shots.map((s,i)=>{
+   const id=typeof s?.id==='string'?s.id.trim().normalize('NFC').toUpperCase():'';
+   if(!/^[0-9A-Z가-힣][0-9A-Z가-힣_-]{0,23}$/.test(id)||ids.has(id))
+    throw Error((i+1)+'번째 촬영 번호가 없거나 잘못됐거나 중복됩니다.');
+   ids.add(id);
+   if(!point(s.from)||!point(s.to)||Math.hypot(s.from[0]-s.to[0],s.from[1]-s.to[1])<.01||!valid(s))
+    throw Error(id+'번의 촬영 위치와 바라볼 곳을 확인하세요.');
+   const label=(key,n)=>{
+    const v=s[key];
+    if(typeof v!=='string'||!v.trim()||v.length>n)throw Error(id+'번의 제목과 촬영 설명을 확인하세요.');
+    return v.trim();
+   };
+   return {id,title:label('title',80),where:label('where',300),look:label('look',300),include:label('include',300),from:s.from,to:s.to};
+  });
+ }
+ async function read(f) {
+  if(f.size>24*1024*1024)throw Error('지시서는 24MB 이하로 준비하세요.');
+  const bytes=await f.arrayBuffer(),decoder=new TextDecoder();
+  if(decoder.decode(bytes.slice(0,5))!=='%PDF-'){
+   if(f.size>1024*1024)throw Error('JSON 파일은 1MB까지 열 수 있습니다.');
+   return JSON.parse(decoder.decode(bytes));
+  }
+  // A single, bounded data comment immediately before the PDF trailer pointer.
+  const entry=decoder.decode(bytes.slice(-1500000)).match(/\n%CAMPUS_GUIDE_V1:([A-Za-z0-9+\/=]+)\r?\nstartxref\s+\d+\s+%%EOF\s*$/);
+  if(entry)return JSON.parse(decoder.decode(Uint8Array.from(atob(entry[1]),c=>c.charCodeAt(0))));
+  const original=legacy&&await legacy(bytes);
+  if(original)return original;
+  throw Error('촬영 좌표가 없는 PDF입니다. 함께 받은 JSON을 열거나 원하는 시점을 직접 고정하세요.');
+ }
+ function busy(flag) {
+  pending=flag;root.inert=flag;root.setAttribute('aria-busy',String(flag));
+ }
+ const canLeave=()=>!selected()||confirm('선택한 사진은 아직 저장되지 않았습니다. 선택을 취소하고 이동할까요?');
+ function show(i,notice=''){
+  index=i;const shot=current(),saved=done.has(i);
+  for(const [j,entry] of shots.entries())menu.options[j].textContent=(done.has(j)?'✓ ':'')+entry.id+'  '+entry.title;
+  menu.selectedIndex=i;
+  $('guideCount').textContent='등록 '+done.size+' / '+shots.length+'장';
+  $('guideBrief').textContent=shot.where+' '+shot.look+'\n함께 담기  '+shot.include;
+  $('guidePrev').disabled=i===0;
+  $('guideNext').disabled=i===shots.length-1&&done.size===shots.length;
+  $('guideNext').textContent=i===shots.length-1?'남은 장면 찾기':saved?'다음':'건너뛰기';
+  message.textContent=notice+(done.size===shots.length?'모든 사진을 등록했습니다.':saved?'이미 등록한 장면입니다.':'');
+  onStep(shot,saved);
+ }
+ async function start(f,prepared=sample.plan){
+  if(pending||!canLeave())return;
+  const request=++token;
+  busy(true);message.textContent='지시서를 읽고 있습니다.';
+  try{
+   const list=parse(f?await read(f):prepared);
+   if(request!==token)return;
+   const registered=await existing(list);
+   if(request!==token)return;
+   shots=list;done=registered;
+   menu.replaceChildren(...shots.map((s,i)=>new Option(s.title,String(i))));
+   $('guideOpen').hidden=true;$('guideActive').hidden=false;
+   show(Math.max(0,shots.findIndex((_,i)=>!done.has(i))));
+  }catch(error){
+   if(request===token)message.textContent=error instanceof SyntaxError||error instanceof DOMException?'지시서를 읽을 수 없습니다. PDF 또는 JSON을 확인하세요.':error.message;
+  }finally{if(request===token)busy(false)}
+ }
+ function clear(){
+  ++token;busy(false);index=-1;shots=[];done.clear();menu.replaceChildren();
+  $('guideOpen').hidden=false;$('guideActive').hidden=true;message.textContent='';
+ }
+ function move(i){
+  if(pending||!current()||i===index||!shots[i]||!canLeave()){menu.selectedIndex=index;return}
+  show(i);
+ }
+ $('guideLoad').onclick=()=>file.click();
+ file.onchange=()=>{const f=file.files[0];file.value='';if(f)start(f)};
+ $('guideSample').onclick=()=>start();
+ $('guideExit').onclick=()=>{if(!pending&&canLeave()){clear();onExit()}};
+ menu.onchange=()=>move(menu.selectedIndex);
+ $('guidePrev').onclick=()=>move(index-1);
+ $('guideNext').onclick=()=>{
+  if(index<shots.length-1)return move(index+1);
+  const j=shots.findIndex((_,j)=>!done.has(j));
+  if(j===index)message.textContent='이 장면만 남았습니다. 사진을 올리거나 직접 등록으로 돌아가세요.';
+  else move(j);
+ };
+ function saved(){
+  const id=current().id;done.add(index);
+  let j=shots.findIndex((_,i)=>i>index&&!done.has(i));
+  if(j<0)j=shots.findIndex((_,i)=>!done.has(i));
+  show(j<0?index:j,id+'번 저장 완료. '+(j<0?'':shots[j].id+'번 사진을 선택하세요.'));
+ }
+ function review(shot){
+  return start(null,{version:1,school,address,shots:[shot]});
+ }
+ return {clear,busy,current,saved,review,get pending(){return pending}};
+}
+
   // Coordinates in metres, angles in radians. The centre of the orthographic frame is target.
   window.campusCamera=()=>({
     projection:'orthographic',target:focusPoint(),yaw,tilt,zoom,
@@ -1140,6 +1343,118 @@ if((location.protocol==='file:'&&!location.host)||
       if(!$('photoNumber').value&&/^[a-zA-Z0-9가-힣_-]{1,40}$/.test(code))$('photoNumber').value=code;
     }else preview.removeAttribute('src');
   };
+  // A 4:3 perspective proof of the numbered shot. The existing aerial camera
+  // stays available as a second view and is restored when the list is closed.
+  function eyeLevel({from,to,title,id}){
+    const canvas=$('guideCanvas'),pen=canvas.getContext('2d');
+    const [x,y,z]=from,[dx,dy,dz]=to.map((n,i)=>n-from[i]);
+    const horizontal=Math.hypot(dx,dy),c=dy/horizontal,s=dx/horizontal;
+    const pitch=Math.atan2(dz,horizontal),a=Math.cos(pitch),b=Math.sin(pitch);
+    const W=canvas.width,H=canvas.height,f=W/(2*Math.tan(35*Math.PI/180));
+    const sky=pen.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0,night?'#142237':'#93c6e8');sky.addColorStop(1,night?'#485576':'#fff6dd');
+    pen.fillStyle=sky;pen.fillRect(0,0,W,H);
+    const horizon=H/2+f*b/a,winter=$('season').value==='겨울';
+    pen.fillStyle=night?'#283d38':winter?'#e5ebec':'#92b979';pen.fillRect(0,horizon,W,H);
+    function face(vertices,color){
+      const camera=vertices.map(([u,v,w=0])=>{
+        const t=(u-x)*s+(v-y)*c;
+        return [(u-x)*c-(v-y)*s,(w-z)*a-t*b,t*a+(w-z)*b];
+      });
+      // Clip at the near plane so walls never flip across the eye.
+      const poly=[];
+      let prev=camera[camera.length-1];
+      for(const p of camera){
+        if((p[2]>.03)!==(prev[2]>.03)){
+          const t=(.03-prev[2])/(p[2]-prev[2]);
+          poly.push(prev.map((e,j)=>e+t*(p[j]-e)));
+        }
+        if(p[2]>.03)poly.push(p);
+        prev=p;
+      }
+      if(poly.length<3)return;
+      pen.beginPath();
+      for(const [u,v,w] of poly)pen.lineTo(W/2+u*f/w,H/2-v*f/w);
+      pen.closePath();pen.fillStyle=color;pen.fill();
+    }
+    const rect=(color,u,v,w,h,k=0)=>face([[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[u+i*w/2,v+j*h/2,k]),color);
+    rect(night?'#45454d':'#80868b',...road);
+    rect(night?'#674751':'#bc6f50',...field);
+    rect(night?'#385641':winter?'#eff6f8':'#7eae72',fx,fy,fw*.86,ft*.83);
+    rect('#f6f3df',fx,fy,.15,ft*.8);
+    rect(night?'#797060':'#d6cbbb',gate,ry+rt/2+6,9,12);
+    const distance=([,u,v,w,h])=>Math.hypot(Math.max(0,Math.abs(u-x)-w/2),Math.max(0,Math.abs(v-y)-h/2));
+    for(const [,u,v,w,h,height,floors] of [...blocks].sort((l,r)=>distance(r)-distance(l))){
+      for(const [ux,uy,len,ex,ey,nx,ny,side] of [
+        [u-w/2,v-h/2,w,1,0,0,-1,0],[u+w/2,v-h/2,h,0,1,1,0,1],
+        [u+w/2,v+h/2,w,-1,0,0,1,2],[u-w/2,v+h/2,h,0,-1,-1,0,3]]){
+        if((x-ux)*nx+(y-uy)*ny<=0)continue;
+        const panel=(left,bottom,right,top,fill)=>face([[left,bottom],[right,bottom],[right,top],[left,top]].map(([d,k])=>[ux+ex*d,uy+ey*d,k]),fill);
+        panel(0,0,len,height,night?'#4a3f43':side%2?'#9e5541':'#c77652');
+        panel(0,height-.35,len,height,night?'#8b8069':'#f7e9d1');
+        const n=Math.max(1,Math.min(100,Math.floor(len/3))),dw=len/n,dh=height/floors;
+        for(let i=0;i<floors;i++)for(let j=0;j<n;j++){
+          const door=!side&&!i&&j===Math.floor(n/2);
+          const top=dh*(i+(door ? .88 : .77)),bottom=dh*(i+(door?0:.28));
+          panel((j+.06)*dw,bottom,(j+.94)*dw,top,'#e6dfce');
+          panel((j+.1)*dw,bottom+.06,(j+.9)*dw,top-.08,night?'#ffe2a0':door?'#27495b':side%2?'#5d8592':'#86acbe');
+          panel((j+.48)*dw,bottom,(j+.52)*dw,top,'#e6dfce');
+        }
+      }
+      if(z>height)rect('#e9dfcd',u,v,w,h,height);
+    }
+    $('guideCaption').textContent=id+'  '+title+'  /  모형에서 본 촬영 구도';
+  }
+  const exampleShots=blocks.slice(0,3).map(([name,u,v,w,h,H],i)=>({
+    id:'TEST0'+(i+1),title:name.slice(0,60)+' 방면',where:'운동장 가운데에 서세요.',
+    look:name+' 중앙을 바라보세요.',include:'창과 지붕, 바닥이 만나는 곳',
+    from:[fx,fy,1.5],to:[u,v,H*.45]
+  })).filter(s=>Math.hypot(s.to[0]-fx,s.to[1]-fy)>.01);
+  let returnPose,saving=false;
+  function clearInputs(){
+    $('photoForm').reset();file.onchange();statusLine.textContent='';
+    $('photoNumber').readOnly=false;$('upload').textContent='업로드하기';
+    $('photoForm').hidden=false;
+  }
+  const guide=setupGuide({
+    root:$('photoGuide'),school,address,selected:()=>file.files.length,
+    sample:{name:'운동장 예시로 연습하기',plan:{school,address,version:1,shots:exampleShots}},
+    valid:s=>[s.from,s.to].every(([x,y])=>x>=minX-80&&x<=maxX+80&&y>=minY-80&&y<=maxY+80),
+    async existing(shots){
+      const items=await photos('getAll'),saved=new Set();
+      shots.forEach((s,i)=>{
+        const record=items.find(item=>item.id===s.id);
+        if(!record)return;
+        if(!record.shot||!['from','to'].every(k=>s[k].every((v,j)=>v===record.shot[k][j])))
+          throw Error(s.id+'번은 다른 위치에서 이미 사용했습니다. 새 번호를 지정한 지시서로 다시 열어 주세요.');
+        saved.add(i);
+      });
+      return saved;
+    },
+    onStep(shot,saved){
+      if(!returnPose)returnPose={camera:campusCamera(),marks,locked};
+      clearInputs();document.body.classList.add('guideScene');
+      const {id,title,from,to}=shot;
+      select();marks=[from.slice(0,2),to.slice(0,2)];cursor=null;plot();
+      panX=to[0]-centerX;panY=to[1]-centerY;panZ=to[2];
+      const dx=to[0]-from[0],dy=to[1]-from[1];
+      yaw=-Math.atan2(dx,dy);tilt=.44;
+      zoom=clamp(diagonal/(Math.hypot(dx,dy)*1.6),.7,4);
+      draw();freeze(campusCamera());eyeLevel(shot);
+      $('photoNumber').readOnly=true;$('photoNumber').value=id;
+      $('upload').textContent=id+'번 사진 업로드하기';
+      $('photoMemo').value=title;$('photoForm').hidden=saved;
+      panel.scrollTop=0;
+    },
+    onExit(){
+      clearInputs();document.body.classList.remove('guideScene');
+      const previous=returnPose;returnPose=null;
+      restoreCamera(previous.camera,null);
+      marks=previous.marks;plot();panel.hidden=false;freeze(previous.locked);
+      statusLine.textContent=previous.locked?'처음에 고정한 시점으로 돌아왔습니다.':'위치와 방향을 맞춘 뒤 시점을 고정하세요.';
+    }
+  });
+  if(!exampleShots.length)$('guideSample').hidden=true;
   // One store per project, with the original Blob and camera saved in the same transaction.
   async function photos(method,...args){
     if(!db)db=await new Promise((resolve,reject)=>{
@@ -1178,7 +1493,7 @@ if((location.protocol==='file:'&&!location.host)||
         const group=part('div','');group.className='actions';
         const show=part('button','시점 보기'),remove=part('button','삭제');
         group.append(show,remove);
-        show.onclick=()=>restoreCamera(item.camera,item.sightline);
+        show.onclick=()=>item.shot?guide.review(item.shot):restoreCamera(item.camera,item.sightline);
         remove.onclick=async()=>{
           if(!confirm(item.id+' 사진과 기록을 브라우저에서 삭제할까요?'))return;
           try{await photos('delete',item.id);statusLine.textContent='삭제했습니다.';await refresh()}catch(e){fail(e)}
@@ -1189,7 +1504,7 @@ if((location.protocol==='file:'&&!location.host)||
   }
   $('photoForm').onsubmit=async e=>{
     e.preventDefault();
-    if(!locked)return;
+    if(!locked||guide.pending||saving)return;
     if(marks.length===1){
       points.open=true;
       $('pointReadout').textContent='바라본 곳을 선택하거나 다시 표시를 눌러 지점을 지우세요.';
@@ -1198,20 +1513,27 @@ if((location.protocol==='file:'&&!location.host)||
     const original=file.files[0],memo=$('photoMemo').value.trim(),id=$('photoNumber').value.toUpperCase();
     const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[original.type];
     if(!ext||!memo){statusLine.textContent='JPG, PNG, WebP 사진과 메모를 확인하세요.';return}
-    $('upload').disabled=true;
+    saving=true;guide.busy(true);$('upload').disabled=true;
+    for(const el of [file,$('photoMemo'),$('photoNumber'),$('freeze'),$('photoPoints'),$('photoList')])el.inert=true;
     try{
-      const record={id,memo,originalName:original.name,path:'photos/'+id+'.'+ext,
+      const record={id,memo,...(guide.current()?{shot:guide.current()}:{}),originalName:original.name,path:'photos/'+id+'.'+ext,
         camera:locked,sightline:sightline(),savedAt:new Date().toISOString(),blob:original.slice(0,original.size,original.type)};
       await $('photoPreview').decode();
       await photos('add',record);
-      $('photoForm').reset();file.onchange();freeze(null);
-      marks=[];cursor=null;points.open=false;plot();
-      statusLine.textContent=id+' 사진과 시점을 이 브라우저에 저장했습니다.';
+      if(guide.current())guide.saved();
+      else{
+        clearInputs();freeze(null);
+        marks=[];cursor=null;points.open=false;plot();
+        statusLine.textContent=id+' 사진과 시점을 이 브라우저에 저장했습니다.';
+      }
       await refresh();
     }catch(e){
       $('upload').disabled=!locked;
       if(e.name==='EncodingError')statusLine.textContent='사진 파일을 읽을 수 없습니다.';
       else fail(e);
+    }finally{
+      saving=false;guide.busy(false);
+      for(const el of [file,$('photoMemo'),$('photoNumber'),$('freeze'),$('photoPoints'),$('photoList')])el.inert=false;
     }
   };
   function manifest(items){

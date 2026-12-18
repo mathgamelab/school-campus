@@ -1,0 +1,77 @@
+"""Attach local camera data to a final, unsigned printable PDF. Standard library only."""
+import argparse
+import base64
+import json
+import math
+from pathlib import Path
+import re
+import unicodedata
+
+MARKER = b'%CAMPUS_GUIDE_V1:'
+END = re.compile(rb'(?m)^startxref\s+([0-9]+)\s+%%EOF\s*\Z')
+
+
+def label(value, limit):
+    if not isinstance(value, str) or not value.strip() or len(value) > limit:
+        raise ValueError('지시서의 학교명, 장면 제목과 촬영 설명을 확인하세요.')
+    return unicodedata.normalize('NFC', value.strip())
+
+
+def point(value):
+    if (not isinstance(value, list) or len(value) != 3 or
+            not all(type(n) in (int, float) and abs(n) <= 10000 for n in value)):
+        raise ValueError('위치는 모형의 [동쪽, 북쪽, 높이] 순으로 미터 단위 숫자 세 개를 씁니다.')
+    return value
+
+
+def plan(data):
+    if (not isinstance(data, dict) or data.get('version') != 1 or
+            not isinstance(data.get('shots'), list) or not 1 <= len(data['shots']) <= 200):
+        raise ValueError('지시서 형식과 장면 수(1~200)를 확인하세요.')
+    output = dict(version=1, school=label(data.get('school'), 250), shots=[])
+    if 'address' in data:
+        output['address'] = label(data['address'], 250)
+    seen = set()
+    for row in data['shots']:
+        if not isinstance(row, dict):
+            raise ValueError('각 장면은 번호, 제목, 위치와 설명을 가진 객체로 작성하세요.')
+        key = label(row.get('id'), 24).upper()
+        if not re.fullmatch('[A-Z0-9가-힣][A-Z0-9가-힣_-]{0,23}', key) or key in seen:
+            raise ValueError('촬영 번호를 확인하세요. ' + key)
+        seen.add(key)
+        start, end = point(row.get('from')), point(row.get('to'))
+        if math.dist(start[:2], end[:2]) < .01:
+            raise ValueError(key + '의 촬영 지점과 바라보는 지점을 구분하세요.')
+        shot = {k: label(row.get(k), 80 if k == 'title' else 300)
+                for k in ('title', 'where', 'look', 'include')}
+        shot.update({'id': key, 'from': start, 'to': end})
+        output['shots'].append(shot)
+    return output
+
+
+def attach(data, printable, output):
+    # Write only the allow-listed fields. No paths, images, GPS or credentials.
+    payload = json.dumps(plan(data), ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+    if len(payload) > 1024 * 1024 or printable.stat().st_size > 24 * 1024 * 1024:
+        raise ValueError('JSON은 1MB, 완성한 PDF는 24MB까지 열 수 있습니다.')
+    pdf = printable.read_bytes()
+    trailer = END.search(pdf)
+    if (not pdf.startswith(b'%PDF-') or not trailer or int(trailer[1]) >= trailer.start()
+            or any(item in pdf for item in (MARKER, b'/ByteRange', b'/Encrypt', b'/Linearized'))):
+        raise ValueError('원본 인쇄용 PDF를 확인하세요. 서명, 암호, 웹 최적화와 기존 좌표가 없어야 합니다.')
+    # All referenced offsets remain unchanged. The final startxref stays at EOF.
+    updated = pdf[:trailer.start()] + MARKER + base64.b64encode(payload) + b'\n' + pdf[trailer.start():]
+    if len(updated) > 24 * 1024 * 1024:
+        raise ValueError('완성한 지시서가 24MB를 넘습니다. 그림을 줄여 주세요.')
+    with output.open('xb') as stream:
+        stream.write(updated)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('json', type=Path, help='번호와 촬영 위치가 담긴 JSON')
+    parser.add_argument('pdf', type=Path, help='같은 번호를 쓴 인쇄용 PDF')
+    parser.add_argument('output', type=Path, help='앱에서 열 새 PDF')
+    args = parser.parse_args()
+    attach(json.loads(args.json.read_text(encoding='utf-8-sig')), args.pdf, args.output)
+    print(args.output)

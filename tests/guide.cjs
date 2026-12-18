@@ -1,0 +1,76 @@
+// Run with Playwright and Chrome. No network or real user photos.
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os');
+const path=require('node:path'),{pathToFileURL}=require('node:url');
+const {chromium}=require('playwright'),{execFileSync}=require('node:child_process');
+const folder=fs.mkdtempSync(path.join(os.tmpdir(),'guide-test-'));
+const shot=(id,to)=>({id,title:'장면 '+id,where:'운동장',look:'건물',include:'지붕선',from:[-22,-12,1.5],to});
+const shots=[shot('02',[-20,27,6]),shot('03',[42,19,7]),shot('04',[43,-21,7])];
+const plan={school:'가온별고등학교',version:1,shots};
+const file=path.resolve(__dirname,'../template/index.html');
+const pdf=path.join(folder,'paper.pdf'),data=path.join(folder,'guide.json'),ready=path.join(folder,'guide.pdf');
+const run=(payload,dest=ready)=>{
+ fs.writeFileSync(data,JSON.stringify(payload));
+ execFileSync('python3',[path.resolve(__dirname,'../tools/photo_guide.py'),data,pdf,dest],{stdio:'pipe'});
+};
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true});
+ try{
+  const page=await browser.newPage({viewport:{width:1280,height:800},offline:true}),errors=[];
+  page.setDefaultTimeout(5000);
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('request',r=>{if(!/^(file:|blob:)/.test(r.url()))errors.push(r.url())});
+  await page.goto(pathToFileURL(file).href);
+  await page.pdf({path:pdf});
+  assert.throws(()=>run({...plan,shots:[shots[0],shots[0]]}));
+  run(plan);assert.throws(()=>run(plan));
+  const click=id=>page.click('#'+id),importFile=f=>page.setInputFiles('#guideFile',f);
+  const load=async payload=>importFile({name:'guide.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(payload))});
+  const wait=id=>page.waitForFunction(id=>document.getElementById('photoNumber').value===id,id);
+  const photo=await page.screenshot({clip:{x:1,y:1,width:16,height:16}});
+  const submit=async(buffer=photo)=>{
+   await page.setInputFiles('#photoFile',{name:'IMG_3245.png',mimeType:'image/png',buffer});
+   await click('upload');
+  };
+  const cam=()=>page.evaluate(()=>window.campusCamera());
+  await page.selectOption('#pick',{index:1});await click('in');
+  const initial=await cam();
+  await click('photoToggle');await click('freeze');
+  await importFile(pdf);await page.getByText(/촬영 좌표가 없는/).waitFor();
+  await load({...plan,school:'다른 학교'});await page.getByText(/학교명과 주소/).waitFor();
+  await load({...plan,shots:[shots[0],shots[0]]});await page.getByText(/중복됩니다/).waitFor();
+  await load({...plan,shots:[shot('04',[1,null,0])]});await page.getByText(/바라볼 곳을 확인/).waitFor();
+  assert.deepEqual(await cam(),initial);
+  await importFile(ready);await wait('02');
+  const view1=await cam();
+  await page.keyboard.press('ArrowLeft');assert.deepEqual(await cam(),view1);
+  if(process.env.GUIDE_SCREEN)await page.screenshot({path:process.env.GUIDE_SCREEN+'desk.jpg'});
+  await submit(Buffer.from('broken'));await page.getByText(/사진 파일을 읽을 수/).waitFor();
+  await wait('02');await submit();await wait('03');const view2=await cam();
+  assert.notEqual(view1.yaw,view2.yaw);
+  await page.setViewportSize({width:375,height:812});
+  if(process.env.GUIDE_SCREEN)await page.screenshot({path:process.env.GUIDE_SCREEN+'mobile.jpg'});
+  assert.ok(await page.locator('#photoPanel').evaluate(el=>el.scrollWidth<=el.clientWidth&&el.getBoundingClientRect().right<=innerWidth));
+  await click('guideNext');await wait('04');await submit();await wait('03');
+  await page.setViewportSize({width:1280,height:800});
+  await click('guideExit');assert.deepEqual(await cam(),initial);
+  assert.equal(await page.textContent('#freeze'),'고정 해제');
+  await page.reload();await click('photoToggle');await load(plan);await wait('03');
+  await submit();await page.getByText(/모든 사진을 등록/).waitFor();
+  await click('guideExit');
+  assert.equal(await page.locator('#photoList article').count(),3);
+  const [download]=await Promise.all([page.waitForEvent('download'),click('jsonOut')]);
+  const record=JSON.parse(fs.readFileSync(await download.path())).photos;
+  assert.deepEqual(record.map(x=>x.id),['02','03','04']);
+  assert.deepEqual(record.map(x=>x.shot),shots);
+  assert.deepEqual(record[0].sightline.origin,record[1].sightline.origin);
+  assert.notEqual(record[0].sightline.bearingDeg,record[1].sightline.bearingDeg);
+  await page.getByText('시점 보기',{exact:true}).nth(1).click();
+  await wait('03');
+  assert.ok(await page.locator('#guideCanvas').isVisible());
+  assert.ok(!await page.locator('#photoForm').isVisible());
+  await click('guideExit');
+  await click('guideSample');await wait('TEST01');await click('guideExit');
+  assert.deepEqual(errors,[]);
+  console.log('Passed offline PDF/JSON, safe parsing, numbered photos, failure, skip, resume, manual, export and mobile checks');
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1}).finally(()=>fs.rmSync(folder,{recursive:true,force:true}));
