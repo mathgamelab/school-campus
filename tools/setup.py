@@ -123,17 +123,18 @@ def main():
             blender = find_blender()
         except (OSError, ValueError, HTTPException, subprocess.SubprocessError, zipfile.BadZipFile) as e:
             print('자동 설치를 마치지 못했습니다.', e, file=sys.stderr)
-    if blender:
-        print('정밀 렌더 준비 완료', blender, flush=True)
-    else:
-        print('Blender 4.5 이상을 찾지 못했습니다. 외관 작업은 계속할 수 있습니다.')
-        print('설치 안내 https://www.blender.org/releases/4-5/  또는 BLENDER_PATH를 확인하세요.')
+    if not blender:
+        print('학교 모델 제작에는 Blender 4.5 이상이 필요합니다. '
+              'tools/setup.py --install로 설치하거나 BLENDER_PATH에 실행 파일을 지정하세요.',
+              file=sys.stderr)
+        return 1
+    print('Blender 모델 제작 준비 완료', blender, flush=True)
     if args.launch:
         cmd = [sys.executable, str(Path(__file__).with_name('local_app.py'))]
         if args.index:
             cmd.extend(['--index', str(args.index)])
         return subprocess.call(cmd)
-    return 0 if blender or not args.install else 1
+    return 0
 
 
 if __name__ == '__main__':

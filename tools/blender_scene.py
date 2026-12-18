@@ -1,8 +1,4 @@
-"""Convert the sample campus' metric SITE geometry into one Cycles still.
-
-Run only through local_app.py. The camera's CSS-pixel aspect is preserved.
-Further custom campus details need corresponding geometry in this exporter.
-"""
+"""Build an editable campus for create.py or a still for local_app.py."""
 import json
 import sys
 from math import sin, cos, pi
@@ -12,9 +8,13 @@ import bpy
 from mathutils import Vector
 
 source, destination = sys.argv[sys.argv.index('--') + 1:]
+editing = Path(destination).suffix.lower() == '.blend'
 data = json.loads(Path(source).read_text(encoding='utf-8'))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
+scene.unit_settings.system = 'METRIC'
+if editing:
+    scene.name = data['school']
 night = data['night']
 season = data['season']
 snow = season == 3
@@ -25,12 +25,15 @@ def linear(hexcolor):
     return [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in srgb] + [1]
 
 
-# One mesh per material, to keep draw calls and scene preparation small.
+# Separate editable buildings, but keep rendering batched by material.
 batches = {}
+group = '부지'
+origins = {}
 
 
 def shape(color, verts, faces):
-    vertices, polygons = batches.setdefault(color, ([], []))
+    key = (group if editing else 'Campus', color)
+    vertices, polygons = batches.setdefault(key, ([], []))
     offset = len(vertices)
     vertices.extend(verts)
     polygons.extend(tuple(offset + i for i in face) for face in faces)
@@ -89,6 +92,8 @@ if width > 16 and depth > 19:
     rounded('eff4f4' if snow else 'dfd7c6', x, y, width - 16, depth - 19, 3.5, -.05, .04)
 
 rx, ry, rw, rt = data['road']
+group = '도로와 정문'
+origins[group] = (rx, ry)
 gate = rx + rw * .155
 box('727b78', rx, ry, rw, rt, -.05, .05)
 for i in range(int((rw + 3) / 7)):
@@ -100,6 +105,8 @@ for i in range(-3, 4):
     box('f8f6ed', gate + i, ry, .6, rt * .78, .008, .006)
 
 fx, fy, fw, ft = data['field']
+group = '운동장'
+origins[group] = (fx, fy)
 radius = min(fw, ft) / 2
 for j in range(6):
     inset = radius * j * .045
@@ -120,6 +127,7 @@ for j in range(64):
                     for t, r in ((a, radius * .21), (b, radius * .21),
                                  (b, radius * .21 - .18), (a, radius * .21 - .18))], .049, .06)
 
+group = '조경'
 for x, y, u in data['trees']:
     box('624530', x, y, .7, .7, -.05, 4.2)
     dark = ['e591ab', '548953', 'bd652e', '7c9d96'][season]
@@ -127,7 +135,10 @@ for x, y, u in data['trees']:
     crown(dark if sin(x + y) > 0 else light, x, y, 4.2, u)
     crown(light, x - .18 * u, y + .03 * u, 4.2 + u * .29, u * .79)
 
-for x, y, width, depth, height, floors in data['blocks']:
+for index, (x, y, width, depth, height, floors) in enumerate(data['blocks']):
+    if editing:
+        group = f"{index+1:02d} {data['names'][index]}"
+        origins[group] = (x, y)
     box('b96445', x, y, width, depth, -.04, height)
     box('f3e8cf', x, y, width + .14, depth + .14, height - .45, .45)
     box('f6f7f1' if snow else 'd8d2bf', x, y, width * .92, depth * .88, height, .08)
@@ -162,13 +173,37 @@ for x, y, width, depth, height, floors in data['blocks']:
                 if door:
                     facade('efe8d2', cw + 1, 2.8, ch * .83, .4)
 
-for color, (verts, faces) in batches.items():
-    mesh = bpy.data.meshes.new(color)
+collections = {}
+parents = {}
+materials = {}
+for (part, color), (verts, faces) in batches.items():
+    if editing:
+        ox, oy = origins.get(part, data['site'][:2])
+        if part not in collections:
+            collection = bpy.data.collections.new('COL_' + part)
+            scene.collection.children.link(collection)
+            collections[part] = collection
+            parent = bpy.data.objects.new(part, None)
+            parent.location = (ox, oy, 0)
+            parent.empty_display_size = 2
+            collection.objects.link(parent)
+            parents[part] = parent
+        verts = [(x-ox, y-oy, z) for x, y, z in verts]
+    name = f'SM_{part}_{color}'
+    mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(verts, [], faces)
     mesh.update()
-    obj = bpy.data.objects.new(color, mesh)
-    scene.collection.objects.link(obj)
-    mat = bpy.data.materials.new(color)
+    obj = bpy.data.objects.new(name, mesh)
+    if editing:
+        collections[part].objects.link(obj)
+        obj.parent = parents[part]
+    else:
+        scene.collection.objects.link(obj)
+    if color in materials:
+        mesh.materials.append(materials[color])
+        continue
+    mat = materials[color] = bpy.data.materials.new(color)
+    mat.diffuse_color = linear(color)
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes.get('Principled BSDF')
     bsdf.inputs['Base Color'].default_value = linear(color)
@@ -208,5 +243,18 @@ scene.cycles.use_denoising = True
 scene.cycles.max_bounces = 3
 scene.render.image_settings.file_format = 'PNG'
 scene.render.image_settings.color_mode = 'RGB'
-scene.render.filepath = destination
-bpy.ops.render.render(write_still=True)
+if editing:
+    scene.render.filepath = '//render.png'
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            if area.type == 'VIEW_3D':
+                space = area.spaces.active
+                space.shading.color_type = 'MATERIAL'
+                space.region_3d.view_location = Vector(data['target'])
+                space.region_3d.view_distance = data['scale']
+                space.region_3d.view_rotation = view.rotation_euler.to_quaternion()
+                space.clip_end = camera.clip_end
+    bpy.ops.wm.save_as_mainfile(filepath=destination)
+else:
+    scene.render.filepath = destination
+    bpy.ops.render.render(write_still=True)

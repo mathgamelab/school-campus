@@ -91,18 +91,18 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(os.environ['BLENDER_PATH'], str(exe))
         self.assertEqual(old.read_bytes(), b'keep')
 
-    def test_unsupported_system_can_still_launch_app(self):
+    def test_unsupported_system_without_blender_stops_before_launch(self):
         with patch.object(setup.platform, 'system', return_value='Linux'), patch.object(setup, 'find_blender', return_value=None):
             self.assertEqual(self.command('--install'), 1)
-            self.assertEqual(self.command('--install', '--launch'), 0)
+            self.assertEqual(self.command('--install', '--launch'), 1)
         self.network.assert_not_called()
-        self.launch.assert_called_once()
+        self.launch.assert_not_called()
 
-    def test_incomplete_response_does_not_block_preview(self):
+    def test_incomplete_response_stops_before_launch(self):
         self.network.side_effect = IncompleteRead(b'')
         with patch.object(setup, 'find_blender', return_value=None):
-            self.assertEqual(self.command('--install', '--launch'), 0)
-        self.launch.assert_called_once()
+            self.assertEqual(self.command('--install', '--launch'), 1)
+        self.launch.assert_not_called()
         self.assertFalse((self.home / 'SchoolCampus').exists())
 
     def test_architecture(self):

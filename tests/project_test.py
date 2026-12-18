@@ -5,6 +5,7 @@ import re
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tools'))
@@ -20,6 +21,13 @@ class Project(unittest.TestCase):
         self.web = Path(folder.name)/'web-v1'
         guide = (ROOT/'docs/setup.md').read_text(encoding='utf-8')
         self.data = json.loads(guide.split('```json\n')[1].split('```')[0])
+        # Keep these offline fixtures independent of the computer's Blender installation.
+        def write_fixture(args, **kwargs):
+            Path(args[-1]).write_bytes(b'fixture')
+        for mock in (patch('create.find_blender', return_value='blender'),
+                     patch('create.subprocess.run', side_effect=write_fixture)):
+            mock.start()
+            self.addCleanup(mock.stop)
 
     def test_school(self):
         app = build(self.data, self.local)
