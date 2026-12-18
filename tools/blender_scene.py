@@ -7,6 +7,11 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from campus_materials import material, illuminate
+from campus_trees import plant
+from surfaces import surfaces
+
 source, destination = sys.argv[sys.argv.index('--') + 1:]
 editing = Path(destination).suffix.lower() == '.blend'
 data = json.loads(Path(source).read_text(encoding='utf-8'))
@@ -20,9 +25,11 @@ season = data['season']
 snow = season == 3
 
 
-def linear(hexcolor):
-    srgb = [v / 255 for v in bytes.fromhex(hexcolor)]
-    return [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in srgb] + [1]
+finishes = surfaces(data.get('materials'), len(data['blocks']))
+
+
+def finish(item):
+    return item['type'] + ':' + item['color']
 
 
 # Separate editable buildings, but keep rendering batched by material.
@@ -32,6 +39,8 @@ origins = {}
 
 
 def shape(color, verts, faces):
+    if ':' not in color:
+        color = 'concrete:' + color
     key = (group if editing else 'Campus', color)
     vertices, polygons = batches.setdefault(key, ([], []))
     offset = len(vertices)
@@ -64,35 +73,19 @@ def rounded(color, x, y, w, d, r, z, height):
 
 def outline(x, y, w, d, z):
     for sign in (-1, 1):
-        box('f8f6ed', x + sign * w / 2, y, .18, d, z, .01)
-        box('f8f6ed', x, y + sign * d / 2, w, .18, z, .01)
-
-
-def crown(color, x, y, z, r):
-    # Faceted tree crowns with a soft variation of the silhouette.
-    verts, faces = [], []
-    for j in range(10):
-        latitude = pi * (j / 9 - .5)
-        for i in range(14):
-            longitude = (i + j * .3) * pi / 7
-            radius = r * cos(latitude) * (1 + .048 * sin(x + 4 * i + j))
-            verts.append((x + radius * cos(longitude), y + radius * sin(longitude),
-                          z + r * sin(latitude)))
-            if j:
-                p, q = 14 * j + i, 14 * j + (i + 1) % 14
-                faces.extend(((p - 14, q - 14, p), (p, q - 14, q)))
-    shape(color, verts, faces)
+        box('line:f8f6ed', x + sign * w / 2, y, .18, d, z, .01)
+        box('line:f8f6ed', x, y + sign * d / 2, w, .18, z, .01)
 
 
 x, y, width, depth = data['site']
-grass = ['b7ce90', '93b672', 'b1ae73', 'e6ece7'][season]
+grass = ('snow:' if snow else 'turf:') + ['b7ce90', '93b672', 'b1ae73', 'e6ece7'][season]
 # A continuous ground plane below the campus. Surrounding objects never
 # change the school camera, building list or walkable area.
 outside = data['surroundings']
 group = '주변 지면과 녹지'
-box(['acbe96', '94ac88', 'afa582', 'dce4e5'][season], x, y, 12000, 12000, -.7, .54)
+box(('snow:' if snow else 'turf:') + ['acbe96', '94ac88', 'afa582', 'dce4e5'][season], x, y, 12000, 12000, -.7, .54)
 for px, py, pw, pd in outside['parks']:
-    rounded(['93b77b', '71976a', 'a19460', 'c7d6d1'][season], px, py, pw, pd, 4, -.16, .025)
+    rounded(('snow:' if snow else 'turf:') + ['93b77b', '71976a', 'a19460', 'c7d6d1'][season], px, py, pw, pd, 4, -.16, .025)
 
 
 def street_strip(color, start, end, breadth, z):
@@ -105,46 +98,41 @@ group = '주변 도로와 보도'
 for ax, ay, bx, by, breadth in outside['roads']:
     length = hypot(bx-ax, by-ay)
     ux, uy = (bx-ax)/length, (by-ay)/length
-    street_strip('d2cdbf' if not snow else 'e6ece7', 0, length, breadth+4, -.005)
-    street_strip('7e8584', 0, length, breadth, .0005)
+    street_strip('paving:d2cdbf' if not snow else 'snow:e6ece7', 0, length, breadth+4, -.005)
+    street_strip('asphalt:7e8584', 0, length, breadth, .0005)
     if breadth >= 6:
         step = max(8, length/160)
         for i in range(161):
             start = i*step+1
             if start+.1 >= length:
                 break
-            street_strip('efdfaa', start, min(start+3.5, length), .2, .007)
+            street_strip('line:efdfaa', start, min(start+3.5, length), .2, .007)
 
 group = '이웃 건물'
 for i, (px, py, pw, pd, ph) in enumerate(outside['buildings']):
     box(['b8b4a8','b8c1c0','c8b9a7'][i % 3], px, py, pw, pd, -.16, ph)
-    box('e8eeee' if snow else '9ca6a4', px, py, pw+.12, pd+.12, ph-.16, .2)
+    box('snow:e8eeee' if snow else '9ca6a4', px, py, pw+.12, pd+.12, ph-.16, .2)
     for j in range(min(14, int(ph/3.7))):
-        box('ebc987' if night else '85999e', px, py, pw+.05, pd+.05, 1.3+j*3.7, 1)
-
-group = '주변 수목'
-for px, py, r in outside['trees']:
-    box('685448', px, py, .44, .44, -.16, r+1.3)
-    crown(['85a677','638864','bd844d','a0b5af'][season], px, py, r+1, r)
+        box('lit:ebc987' if night else 'distant:85999e', px, py, pw+.05, pd+.05, 1.3+j*3.7, 1)
 
 group = '부지'
 rounded('647969', x, y, width, depth, 2, -1.8, 1.6)
 rounded(grass, x, y, width, depth, 2, -.2, .15)
 if width > 16 and depth > 19:
-    rounded('eff4f4' if snow else 'dfd7c6', x, y, width - 16, depth - 19, 3.5, -.05, .04)
+    rounded('snow:eff4f4' if snow else 'paving:dfd7c6', x, y, width - 16, depth - 19, 3.5, -.05, .04)
 
 rx, ry, rw, rt = data['road']
 group = '도로와 정문'
 origins[group] = (rx, ry)
 gate = rx + rw * .155
-box('727b78', rx, ry, rw, rt, -.05, .05)
+box('asphalt:727b78', rx, ry, rw, rt, -.05, .05)
 for i in range(int((rw + 3) / 7)):
-    box('faefc0', rx - rw / 2 + i * 7 + 2, ry, 4, .32, 0, .008)
+    box('line:faefc0', rx - rw / 2 + i * 7 + 2, ry, 4, .32, 0, .008)
 for sign in (-1, 1):
-    box('faefc0', rx, ry + sign * rt * .43, rw, .22, 0, .008)
-box('f5ecd7', gate, ry + rt / 2 + 6, 9, 12, -.05, .05)
+    box('line:faefc0', rx, ry + sign * rt * .43, rw, .22, 0, .008)
+box('paving:f5ecd7', gate, ry + rt / 2 + 6, 9, 12, -.05, .05)
 for i in range(-3, 4):
-    box('f8f6ed', gate + i, ry, .6, rt * .78, .008, .006)
+    box('line:f8f6ed', gate + i, ry, .6, rt * .78, .008, .006)
 
 fx, fy, fw, ft = data['field']
 group = '운동장'
@@ -154,39 +142,33 @@ for j in range(6):
     inset = radius * j * .045
     for line, offset in ((True, 0), (False, .12)):
         m = inset + offset
-        color = ('d2dfd4' if snow else '6ca26d') if j == 5 else 'bc674c'
+        color = finish(finishes['track'])
+        if j == 5:
+            color = 'snow:d2dfd4' if snow else finish(finishes['field'])
         if min(fw, ft) - 2 * m > 0:
-            rounded('f8f6ed' if line else color, fx, fy, fw - 2 * m, ft - 2 * m,
+            rounded('line:f8f6ed' if line else color, fx, fy, fw - 2 * m, ft - 2 * m,
                     radius - m, j * .008 + (0 if line else .004), .004)
 w, h = fw * .64, ft * .57
 outline(fx, fy, w, h, .048)
-box('f8f6ed', fx, fy, .18, h, .049, .01)
+box('line:f8f6ed', fx, fy, .18, h, .049, .01)
 for sign in (-1, 1):
     outline(fx + sign * w * .44, fy, w * .12, h * .48, .049)
 for j in range(64):
     a, b = j * pi / 32, (j + 1) * pi / 32
-    slab('f8f6ed', [(fx + cos(t) * r, fy + sin(t) * r)
+    slab('line:f8f6ed', [(fx + cos(t) * r, fy + sin(t) * r)
                     for t, r in ((a, radius * .21), (b, radius * .21),
                                  (b, radius * .21 - .18), (a, radius * .21 - .18))], .049, .06)
-
-group = '조경'
-for x, y, u in data['trees']:
-    box('624530', x, y, .7, .7, -.05, 4.2)
-    dark = ['e591ab', '548953', 'bd652e', '7c9d96'][season]
-    light = ['ffcfd1', '83ac55', 'edab41', 'eff1ed'][season]
-    crown(dark if sin(x + y) > 0 else light, x, y, 4.2, u)
-    crown(light, x - .18 * u, y + .03 * u, 4.2 + u * .29, u * .79)
 
 for index, (x, y, width, depth, height, floors) in enumerate(data['blocks']):
     if editing:
         group = f"{index+1:02d} {data['names'][index]}"
         origins[group] = (x, y)
-    box('b96445', x, y, width, depth, -.04, height)
+    box(finish(finishes['walls'][index]), x, y, width, depth, -.04, height)
     box('f3e8cf', x, y, width + .14, depth + .14, height - .45, .45)
-    box('f6f7f1' if snow else 'd8d2bf', x, y, width * .92, depth * .88, height, .08)
-    box('486570', x, y, width * .52, depth * .34, height + .08, .08)
+    box('snow:f6f7f1' if snow else 'd8d2bf', x, y, width * .92, depth * .88, height, .08)
+    box('frame:486570', x, y, width * .52, depth * .34, height + .08, .08)
     for j in range(-2, 3):
-        box('c2d3d9', x + j * width * .09, y, .2, depth * .34, height + .16, .08)
+        box('frame:c2d3d9', x + j * width * .09, y, .2, depth * .34, height + .16, .08)
     ch = height / floors
     for side in range(4):
         length = depth if side % 2 else width
@@ -202,22 +184,39 @@ for index, (x, y, width, depth, height, floors) in enumerate(data['blocks']):
                 bottom = 0 if door else (floor + .28) * ch
                 ht = ch * (.88 if door else .49)
 
-                def facade(color, span, thickness, z, high):
+                # Layer from opaque backing to glass, reveal, structural frame and sill.
+                def facade(key, span, thickness, z, high, outward, shift=0):
                     if side % 2:
-                        box(color, x + sign * width / 2, y + pos, thickness, span, z, high)
+                        box(key, x + sign*(width/2 + outward), y + pos + shift,
+                            thickness, span, z, high)
                     else:
-                        box(color, x + pos, y + sign * depth / 2, span, thickness, z, high)
+                        box(key, x + pos + shift, y + sign*(depth/2 + outward),
+                            span, thickness, z, high)
 
-                facade('e7dfcb', cw - .36, .12, bottom - .08, ht + .16)
-                glass = 'ffda87' if night else ('224456' if door else '79a7b4')
-                facade(glass, cw - .6, .16, bottom, ht)
-                facade('36505a', .12, .19, bottom, ht)
+                pane = cw - .52
+                frame = 'frame:e5e5da'
+                edge = min(.072, pane*.14, ht*.10)
+                facade('lit:ffd18b' if night else 'shadow:213542', pane, .016,
+                       bottom, ht, .009)
+                facade('glass:d5e8ee', pane, .012, bottom, ht, .029)
+                for direction in (-1, 1):
+                    facade(frame, edge, .115, bottom+edge, ht-2*edge, .064, direction*(pane-edge)/2)
+                    facade(frame, pane, .11, bottom+(ht-edge if direction > 0 else 0),
+                           edge, .064)
+                facade('frame:87999c', edge*.82, .078, bottom+edge, ht-2*edge, .077)
+                facade(frame, pane-2*edge, .085, bottom+ht*.70, edge*.75, .083)
                 if door:
-                    facade('efe8d2', cw + 1, 2.8, ch * .83, .4)
+                    for direction in (-1, 1):
+                        facade('frame:c5c7be', .031, .05, ht*.31, ht*.24, .16,
+                               direction*pane*.08)
+                    facade('paint:efe8d2', cw+1, 1.45, ch*.89, .18, .72)
+                    facade('frame:909da1', cw+1.02, .055, ch*.89, .2, 1.45)
+                    facade('paving:a6a49f', cw+.55, 1.6, -.035, .055, .8)
+                else:
+                    facade('concrete:e1dccc', pane+.18, .21, bottom-.078, .078, .10)
 
 collections = {}
 parents = {}
-materials = {}
 for (part, color), (verts, faces) in batches.items():
     if editing:
         ox, oy = origins.get(part, data['site'][:2])
@@ -241,31 +240,10 @@ for (part, color), (verts, faces) in batches.items():
         obj.parent = parents[part]
     else:
         scene.collection.objects.link(obj)
-    if color in materials:
-        mesh.materials.append(materials[color])
-        continue
-    mat = materials[color] = bpy.data.materials.new(color)
-    mat.diffuse_color = linear(color)
-    mat.use_nodes = True
-    bsdf = mat.node_tree.nodes.get('Principled BSDF')
-    bsdf.inputs['Base Color'].default_value = linear(color)
-    bsdf.inputs['Roughness'].default_value = .24 if color in ('79a7b4', '486570', '224456') else .78
-    if color in ('ffda87', 'ebc987'):
-        bsdf.inputs['Emission Color'].default_value = linear(color)
-        bsdf.inputs['Emission Strength'].default_value = 1.5 if color == 'ffda87' else .45
-    mesh.materials.append(mat)
+    mesh.materials.append(material(color))
 
-scene.world = bpy.data.worlds.new('Sky')
-scene.world.use_nodes = True
-bg = scene.world.node_tree.nodes.get('Background')
-bg.inputs['Color'].default_value = linear('7495c4' if night else 'ccdeec')
-bg.inputs['Strength'].default_value = .52 if night else 1.05
-sun = bpy.data.lights.new('Soft light', 'SUN')
-sun.energy = .35 if night else 2.7
-sun.angle = .15
-light = bpy.data.objects.new('Soft light', sun)
-light.rotation_euler = (.63, -.53, .22)
-scene.collection.objects.link(light)
+plant(scene, data)
+illuminate(scene, night, snow)
 
 # Local +X = (cos yaw, sin yaw, 0), local +Y points up on the canvas.
 camera = bpy.data.cameras.new('View')
@@ -282,7 +260,11 @@ scene.render.resolution_x, scene.render.resolution_y = data['size']
 scene.render.resolution_percentage = 100
 scene.cycles.samples = 8 if max(data['size']) <= 960 else 32
 scene.cycles.use_denoising = True
-scene.cycles.max_bounces = 3
+scene.cycles.max_bounces = 6
+scene.cycles.diffuse_bounces = 2
+scene.cycles.glossy_bounces = 3
+scene.cycles.transmission_bounces = 4
+scene.cycles.use_adaptive_sampling = True
 scene.render.image_settings.file_format = 'PNG'
 scene.render.image_settings.color_mode = 'RGB'
 if editing:

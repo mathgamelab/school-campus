@@ -115,7 +115,10 @@ def main():
     parser.add_argument('--install', action='store_true', help='기존 버전이 없으면 사용자 폴더에 설치')
     parser.add_argument('--launch', action='store_true', help='점검 후 로컬 앱 열기')
     parser.add_argument('--index', type=Path, help='다른 학교의 index.html 경로')
+    parser.add_argument('--guide', type=Path, help='로컬 앱에 연결할 좌표 포함 촬영 지시서')
     args = parser.parse_args()
+    if args.guide and not (args.launch and args.index):
+        parser.error('--guide는 --launch 및 학교별 --index와 함께 사용하세요.')
     blender = find_blender()
     if not blender and args.install:
         try:
@@ -133,6 +136,8 @@ def main():
         cmd = [sys.executable, str(Path(__file__).with_name('local_app.py'))]
         if args.index:
             cmd.extend(['--index', str(args.index)])
+        if args.guide:
+            cmd.extend(['--guide', str(args.guide)])
         return subprocess.call(cmd)
     return 0
 

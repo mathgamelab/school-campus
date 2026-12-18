@@ -289,15 +289,15 @@ function draw(){
   for(const sign of [-1,1])pad('#ffedb780',rx,ry+sign*rt*.43,rw,.28);
   pad(color('#f5ecd7','#7b8b88'),gate,ry+rt/2+6,9,12);
   for(let j=-3;j<=3;j++)pad('#ffffffcc',gate+j,ry,.6,rt*.78);
-  const r=Math.min(fw,ft)/2;
+  const r=Math.min(fw,ft)/2, surfaces=SITE.materials;
   for(let j=0;j<6;j++){
     const m=r*j*.045;
-    round(j===5?color(snow?'#d2dfd4':'#6ca26d','#386254'):color('#c87359','#784b42'),
+    round(j===5?color(snow?'#d2dfd4':'#'+(surfaces?.field?.color??'6ca26d'),'#386254'):color('#'+(surfaces?.track?.color??'c87359'),'#784b42'),
        fx,fy,fw-2*m,ft-2*m,r-m);
     g.strokeStyle='#ffffffb0';g.lineWidth=.22;g.stroke();
   }
   const W=fw*.64,H=ft*.57;
-  for(let i=0;i<8;i+=2)rect('#ffffff15',fx-W/2+W*i/8,fy-H/2,W/8,H);
+  if((surfaces?.field?.type??'turf')==='turf')for(let i=0;i<8;i+=2)rect('#ffffff15',fx-W/2+W*i/8,fy-H/2,W/8,H);
   g.strokeRect(fx-W/2,fy-H/2,W,H);pad('#ffffffbf',fx,fy,.24,H);
   for(const sign of [-1,1])g.strokeRect(fx+sign*W/2,fy-H*.24,-sign*W*.12,H*.48);
   g.beginPath();g.arc(fx,fy,r*.21,0,7);g.stroke();
@@ -349,7 +349,9 @@ function draw(){
         for(let z=0;z<Math.min(14,Math.floor(H/3.7));z++)rect(color('#85999e','#ebc987'),0,1.3+z*3.7,len,1);
         g.restore();continue;
       }
-      face([base[i],base[j],top[j],top[i]],color(i%2?'#985743':'#bd7251','#514344'));
+      const wall=surfaces?.walls?.[blocks.indexOf(B)]?.color;
+      face([base[i],base[j],top[j],top[i]],color(wall?'#'+wall:'#bd7251','#514344'));
+      if(i%2)face([base[i],base[j],top[j],top[i]],'#18232e38');
       g.save();g.transform(dx/len,(base[j][1]-m)/len,0,-k*b,l,m);
       rect(color('#f3e8cf','#847c68'),0,H-.45,len,.45);
       const cols=Math.max(1,Math.floor(len/3)),cw=len/cols,ch=H/n;
@@ -499,7 +501,9 @@ window.onresize();select();
 #photoGuide button:hover{background:#38635a}
 #photoGuide button:disabled{opacity:.45;cursor:default}
 #photoGuide #guideLoad,#photoGuide #guideSample,#photoGuide select{width:100%;display:block;margin:6px 0}
-#photoGuide #guideLoad{background:#a2ead2;color:#10342a;font-weight:700}
+#photoGuide #guideViewPlan,#photoGuide #localGuide[hidden]+#guideLoad{background:#a2ead2;color:#10342a;font-weight:700;width:100%;margin-top:6px}
+#photoGuide .guideRow a{flex:1;color:#e9f6f2;text-align:center;border:1px solid #ffffff40;border-radius:10px;padding:10px 4px;margin:6px 0;text-underline-offset:3px}
+#photoGuide .guideRow a:hover{background:#38635a}
 #photoGuide .guideRow{display:flex;justify-content:space-between;align-items:center;gap:6px}
 #photoGuide .guideRow b{flex:1;color:#a2ead2;font-variant-numeric:tabular-nums}
 #photoGuide .guideRow button{flex:1}
@@ -638,13 +642,17 @@ launchHelp.onclick=()=>{
 document.body.append(launchHelp);
 // Self-contained so the teaching template can use the same reader offline.
 // Files supply only labels and numeric camera vectors. No embedded PDF code runs.
-function setupGuide({root,school,address,sample,legacy,valid,existing,onStep,onExit,selected}) {
+function setupGuide({root,school,address,sample,valid,existing,onStep,onExit,selected}) {
  const $=id=>root.querySelector('#'+id);
  root.innerHTML=`
  <div id="guideOpen">
+  <div id="localGuide" hidden>
+   <button type="button" id="guideViewPlan">촬영 구도 보기</button>
+   <div class="guideRow"><a id="guidePrint" target="_blank" rel="noopener noreferrer">PDF 열기</a><a id="guideSave" download="guide.pdf">PDF 저장</a></div>
+  </div>
   <button type="button" id="guideLoad">촬영 지시서 업로드</button>
   <input hidden id="guideFile" type="file" accept=".json,.pdf,application/pdf,application/json">
-  <small>학교 모습을 더 정확히 담으려면 지시서대로 찍어 주세요. PDF나 JSON을 연 뒤 화면의 번호에 맞는 사진을 올리세요.</small>
+  <small id="guideHint">촬영 지시서 PDF나 JSON을 열고 번호에 맞춰 사진을 올리세요. 지시서가 없으면 원하는 시점을 직접 고정해도 됩니다.</small>
   <button type="button" id="guideSample"></button>
  </div>
  <div id="guideActive" hidden>
@@ -655,6 +663,15 @@ function setupGuide({root,school,address,sample,legacy,valid,existing,onStep,onE
  </div>
  <div id="guideMessage" role="status"></div>`;
  const file=$('guideFile'),menu=$('guideStep'),message=$('guideMessage');
+ const node=document.getElementById('campusPlan');
+ const bound=node&&location.hostname==='127.0.0.1'?JSON.parse(node.textContent):null;
+ if(bound&&/^\/guide\/[0-9a-f]{40}$/.test(bound.prefix)){
+  $('localGuide').hidden=false;
+  $('guidePrint').href=bound.prefix+'/guide.pdf';
+  $('guideSave').href=bound.prefix+'/save/guide.pdf';
+  $('guideViewPlan').onclick=()=>start(null,bound.plan);
+  $('guideHint').textContent='촬영 구도 보기를 누르면 첫 미등록 장면이 열립니다. 지시서는 guide.pdf로 저장됩니다. 다른 지시서가 있다면 업로드하세요.';
+ }
  $('guideSample').textContent=sample.name;
  let shots=[],done=new Set(),index=-1,pending=false,token=0,practice=false;
  const current=()=>shots[index];
@@ -691,9 +708,14 @@ function setupGuide({root,school,address,sample,legacy,valid,existing,onStep,onE
   // A single, bounded data comment immediately before the PDF trailer pointer.
   const entry=decoder.decode(bytes.slice(-1500000)).match(/\n%CAMPUS_GUIDE_V1:([A-Za-z0-9+\/=]+)\r?\nstartxref\s+\d+\s+%%EOF\s*$/);
   if(entry)return JSON.parse(decoder.decode(Uint8Array.from(atob(entry[1]),c=>c.charCodeAt(0))));
-  const original=legacy&&await legacy(bytes);
-  if(original)return original;
-  throw Error('촬영 좌표가 없는 PDF입니다. 함께 받은 JSON을 열거나 원하는 시점을 직접 고정하세요.');
+  // Compare locally. The selected file never goes to the HTTP server.
+  if(bound&&f.size===bound.size){
+   const response=await fetch(bound.prefix+'/guide.pdf',{mode:'same-origin',cache:'no-store',redirect:'error'});
+   if(!response.ok)throw Error('지시서 연결이 바뀌었습니다. 로컬 앱을 다시 열어 주세요.');
+   const original=new Uint8Array(await response.arrayBuffer()),selectedBytes=new Uint8Array(bytes);
+   if(original.length===selectedBytes.length&&original.every((v,i)=>v===selectedBytes[i]))return bound.plan;
+  }
+  throw Error('촬영 좌표가 없는 PDF입니다. 현재 학교에 연결된 인쇄본과 같은 파일만 열 수 있습니다. 좌표가 담긴 PDF나 JSON을 선택하거나 시점을 직접 고정하세요.');
  }
  function busy(flag) {
   pending=flag;root.inert=flag;root.setAttribute('aria-busy',String(flag));

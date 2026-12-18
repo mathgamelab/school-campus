@@ -51,7 +51,8 @@ def plan(data):
 
 def attach(data, printable, output):
     # Write only the allow-listed fields. No paths, images, GPS or credentials.
-    payload = json.dumps(plan(data), ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+    coords = plan(data)
+    payload = json.dumps(coords, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
     if len(payload) > 1024 * 1024 or printable.stat().st_size > 24 * 1024 * 1024:
         raise ValueError('JSON은 1MB, 완성한 PDF는 24MB까지 열 수 있습니다.')
     pdf = printable.read_bytes()
@@ -65,7 +66,33 @@ def attach(data, printable, output):
         raise ValueError('완성한 지시서가 24MB를 넘습니다. 그림을 줄여 주세요.')
     with output.open('xb') as stream:
         stream.write(updated)
-    return json.loads(payload)['shots'][0]
+    return coords['shots'][0]
+
+
+def load_for_school(path, html):
+    """Recover the exact original print bytes from ONE explicitly selected bundle."""
+    if path.suffix.lower() != '.pdf' or not path.is_file() or path.stat().st_size > 24 * 1024**2:
+        raise ValueError('이 학교의 좌표 포함 PDF를 지정하세요. 최대 24MB입니다.')
+    pdf = path.read_bytes()
+    tail = END.search(pdf)
+    offset = pdf.rfind(MARKER)
+    if (not pdf.startswith(b'%PDF-') or not tail or offset <= 0 or pdf.count(MARKER) != 1
+            or offset >= tail.start() or int(tail[1]) >= offset or pdf[offset-1:offset] != b'\n'
+            or tail.start()-offset > 1500000):
+        raise ValueError('--guide에는 photo_guide.py가 만든 guide-camera.pdf를 지정하세요.')
+    raw = base64.b64decode(pdf[offset+len(MARKER):tail.start()].rstrip(b'\r\n'), validate=True)
+    if len(raw) > 1024**2:
+        raise ValueError('촬영 좌표의 크기가 1MB를 넘습니다.')
+    coords = plan(json.loads(raw.decode('utf-8')))
+    # create.py writes SITE as literal JSON. Never evaluate HTML or JavaScript.
+    marker = 'const SITE = '
+    if marker not in html:
+        raise ValueError('제작한 학교의 index.html을 지정하세요.')
+    site, _ = json.JSONDecoder().raw_decode(html.split(marker, 1)[1].lstrip())
+    if (not isinstance(site, dict) or coords['school'] != label(site.get('name'), 250)
+            or coords.get('address') != label(site.get('address'), 250)):
+        raise ValueError('학교 이름과 주소가 같은 지시서만 연결할 수 있습니다.')
+    return pdf[:offset]+pdf[tail.start():], coords
 
 
 if __name__ == '__main__':
@@ -80,5 +107,6 @@ if __name__ == '__main__':
     print(first['id'], first['where'], first['look'])
     print('한 화면에 담을 것', first['include'])
     print(f"사진을 {first['id']}.jpg처럼 번호에 맞춰 저장해 주세요.")
-    print('로컬 앱의 사진 등록 → 촬영 지시서 업로드에서 이 PDF를 열고 같은 번호에 사진을 올려 주세요.')
+    print('제작자는 학교별 앱 실행 명령에 --guide 옵션으로 위 좌표 PDF를 연결하세요.')
+    print('사진 등록 → 촬영 구도 보기에서 바로 시작하세요. 인쇄하려면 PDF 열기나 PDF 저장을 누르세요.')
     print('사진은 GPT에 자동 전송되지 않습니다. 대화에 번호와 고칠 점을 알려 주세요.')

@@ -31,8 +31,8 @@
 | 방금 마친 일 | 이어서 할 일과 교사에게 전할 말 |
 | --- | --- |
 | 학교 확인과 준비 | 설치 권한이나 자료가 더 필요하지 않으면 곧바로 2단계를 진행한다. 설치가 막혔으면 원인과 해결 방법 하나를 알려 준다. |
-| 첫 모델과 로컬 앱 | GPT가 직접 모형에서 어긋날 만한 곳을 찾아 3단계 지시서를 함께 준다. “정문에서 본관까지 가는 길을 실제와 맞춰 보겠습니다. 첨부한 지시서 첫 장면부터 촬영해 주세요.” |
-| 촬영 지시서 | **파일만 건네고 끝내지 않는다.** “계단 아래 통로의 폭을 맞추려면 양쪽 기둥이 보여야 합니다. 지시서 E01에 따라 운동장 가장자리에서 기둥 두 개와 계단 끝을 한 화면에 담아 주세요. E01.jpg로 저장한 뒤 로컬 앱의 ‘사진 등록 → 촬영 지시서 업로드’에서 이 PDF를 열고 같은 번호에 사진을 올려 주세요.” |
+| 첫 모델과 로컬 앱 | GPT가 직접 모형에서 어긋날 만한 곳을 찾아 3단계 지시서를 함께 준다. “정문에서 본관까지 가는 길을 실제와 맞춰 보겠습니다. 로컬 앱의 ‘사진 등록 → 촬영 구도 보기’에서 첫 장면을 보고 찍어 주세요.” |
+| 촬영 지시서 | **파일만 건네고 끝내지 않는다.** “계단 아래 통로의 폭을 맞추려면 양쪽 기둥이 보여야 합니다. 지시서 E01에 따라 운동장 가장자리에서 기둥 두 개와 계단 끝을 한 화면에 담아 주세요. E01.jpg로 저장한 뒤 로컬 앱의 ‘사진 등록 → 촬영 구도 보기’에서 E01을 골라 사진을 올려 주세요. 인쇄하려면 ‘PDF 저장’을 누르세요.” |
 | 사진 등록 | “사진은 이 브라우저에만 저장됩니다. GPT가 모델을 고칠 수 있게 외부 전송이 허용된 사진과 번호별 메모를 이 대화에 보내 주세요. 사진을 보내기 어려우면 E01에서 실제와 다른 부분을 글로 알려 주세요.” 이미 받은 사진은 다시 요청하지 않는다. |
 | 외관 보정 | 더 필요한 구도만 3~4단계로 되돌린다. 자료가 충분하면 5단계로 이어 간다. “이제 운동장에서 본관과 교문이 함께 보이게 화면을 맞춰 보세요. 오른쪽 위 ‘Blender 정밀 렌더 시작하기’를 누르고 ‘고화질 1920px’로 한 장 뽑아 보세요.” 실제로 쓸 수 있는 로컬 앱 주소와 저장 위치를 함께 준다. |
 | 고화질 출력 또는 교사가 출력 생략 | “이제 휴대폰에서도 학교를 둘러볼 수 있게 웹에 올려 보세요. 학교에서 외관 공유를 허용했다면 ‘@Sites 승인한 외관만 ChatGPT Sites에 비공개로 배포해 줘’라고 보내 주세요.” 배포 요청 전에는 업로드하지 않는다. |
@@ -60,7 +60,7 @@
 
 ## 2. 한 번의 요청으로 Blender 학교 모델과 조작 가능한 앱을 만든다
 
-1. 학교 이름, 주소, 조사한 배치를 저장소 바깥 `../school/site.json`에 작성한다. 좌표는 동쪽 X, 북쪽 Y, 위쪽 Z이며 단위는 미터다. `field`와 `road`는 [중심 X, 중심 Y, 폭, 깊이], `blocks`의 각 행은 [건물명, 중심 X, 중심 Y, 폭, 깊이, 높이, 층수, 근거] 순이다. ㄱ자나 ㄷ자 건물은 날개별로 나눈다.
+1. 학교 이름, 주소, 조사한 배치를 저장소 바깥 `../school/site.json`에 작성한다. 좌표는 동쪽 X, 북쪽 Y, 위쪽 Z이며 단위는 미터다. `field`와 `road`는 [중심 X, 중심 Y, 폭, 깊이], `blocks`의 각 행은 [건물명, 중심 X, 중심 Y, 폭, 깊이, 높이, 층수, 근거] 순이다. ㄱ자나 ㄷ자 건물은 날개별로 나눈다. 확인한 외벽, 운동장과 트랙 재료는 재질 설정에 따라 `materials`에 적는다. 기본값을 쓴 곳은 추정으로 표시한다.
    - **학교 담장 밖까지 모델링한다.** 주변 경관을 따라 주변 도로, 보도, 녹지, 이웃 건물의 윤곽과 높이를 조사한다. 정문 쪽에서 멀어지는 영상과 운동장 상공의 사선 구도를 기준으로 학교 경계 밖 약 200m부터 시작해 촬영 방향으로 범위를 넓힌다. 이 수치는 작업 시작값이며 실제 구도에 맞춰 바꾼다. 근거가 있는 배경을 `site.json`의 `surroundings`에 기록한다. 자료가 없으면 임시 배경으로 표시한다. 교내 이동 범위는 넓히지 않는다.
 2. `python3 -B tools/create.py ../school/site.json ../school/index.html`을 실행한다. 이 명령이 Blender에서 건물, 운동장, 도로, 조경을 만들고 `campus.blend`를 저장한 다음 학교별 앱을 만든다. 주변 경관을 웹, Blender 편집 원본, 고화질 렌더, 영상에 공통으로 사용한다. 기본형으로 표현하기 어려운 외곽선, 통로, 단차는 학교별 작업 사본에서 Blender 모델과 웹 화면에 함께 반영한다.
 3. 화면 규칙에 맞춰 학교명 버튼과 소개창, 템플릿 표기, 건물 선택, 회전, 확대, 자동 비행과 정지, 원위치, 낮과 밤, 계절 기능을 유지한다. 학교별 값은 JSON으로 직렬화하고 화면에 글자로 표시한다.
@@ -69,7 +69,9 @@
 
 ## 3. GPT가 모형을 탐색하고 촬영 지시서를 만든다
 
-현재 화면에서 방향을 돌리고 확대해 정문, 운동장, 건물 사이, 현관과 계단을 살핀다. 앱이 지원하는 범위에서 직접 움직이고 점검한다. 도구가 없으면 근거와 한계를 밝힌다. 1~3곳에 대한 촬영 지시서를 인쇄용 한 장으로 만든다. 인쇄본과 같은 순서로 촬영 번호, 카메라 위치와 목표점을 JSON에 기록한다. 지시서 도구로 좌표를 넣은 PDF와 예비 JSON을 만들고, 로컬 앱에서 PDF를 직접 열어 각 구도를 검토한 뒤 교사에게 전달한다. 촬영 위치와 바라볼 곳, 공통 기준물, 고칠 이유, 파일명을 넣는다. 예를 들어 E02는 E02.jpg로 받는다. 필요한 사진이 없으면 더 요청하지 않는다.
+현재 화면에서 방향을 돌리고 확대해 정문, 운동장, 건물 사이, 현관과 계단을 살핀다. 앱이 지원하는 범위에서 직접 움직이고 점검한다. 도구가 없으면 근거와 한계를 밝힌다. 1~3곳에 대한 촬영 지시서를 인쇄용 한 장으로 만든다. 인쇄본과 같은 순서로 촬영 번호, 카메라 위치와 목표점을 JSON에 기록한다. 지시서 도구로 인쇄본과 JSON을 묶어 `guide-camera.pdf`를 만든다. 학교명과 주소를 학교 앱과 똑같이 적는다. 기존 렌더가 끝난 뒤 같은 주소로 앱을 다시 열 때 실행 명령에 `--guide ../work/guide-camera.pdf`를 붙인다. 교사는 파일을 올릴 필요 없이 촬영 구도를 볼 수 있다. 촬영 위치와 바라볼 곳, 공통 기준물, 고칠 이유, 파일명을 넣는다. 예를 들어 E02는 E02.jpg로 받는다. 필요한 사진이 없으면 더 요청하지 않는다.
+
+교사에게는 **사진 등록 → 촬영 구도 보기**를 먼저 안내한다. 인쇄본은 **PDF 열기**로 보거나 **PDF 저장**으로 받는다. 호환성을 점검할 때는 지시서 전달 기준에 따라 브라우저에서 PDF 열기, 저장한 파일 다시 열기, 학교별 구도 불러오기를 각각 확인한다. 오류가 나면 어느 단계에서 발생했는지 기록하고, 확인하지 않은 원인을 단정하지 않는다.
 
 지시서 첫머리에 왜 찍는지와 번호에 맞춰 등록하는 방법을 적는다. 교사에게 보낼 답변에도 가장 필요한 첫 장면과 촬영 이유를 직접 쓴다.
 
@@ -77,11 +79,15 @@
 
 ## 4. 사진을 로컬 앱의 같은 시점에 등록하고 고친다
 
-두 방식 모두 제공한다. 사진 등록에서 촬영 지시서 업로드를 누르면 PDF 또는 JSON을 읽고 촬영 번호 순서대로 장면과 안내가 뜬다. 사진 저장에 성공해야 다음 장면으로 넘어간다. 건너뛴 번호는 다시 고를 수 있다. 같은 파일을 다시 열면 아직 등록하지 않은 사진부터 이어 간다.
+지시서 순서대로 등록하거나 시점을 직접 고정해 등록할 수 있다. 사진 등록에서 **촬영 구도 보기**를 누르면 촬영 번호 순서대로 장면과 안내가 뜬다. 별도로 받은 파일은 **촬영 지시서 업로드**에서 연다. 좌표가 없는 PDF는 현재 연결된 인쇄본과 내용이 완전히 같을 때만 사용한다. 사진 저장에 성공해야 다음 장면으로 넘어간다. 건너뛴 번호는 다시 고를 수 있다. 같은 파일을 다시 열면 아직 등록하지 않은 사진부터 이어 간다.
 
 지시서에 없는 사진은 직접 등록한다. 화면의 위치, 방향과 확대를 맞추고 사진 등록에서 시점 고정을 누른다. X01처럼 새 번호를 쓴다. 배치도에는 서 있던 곳과 바라본 곳을 차례로 표시할 수 있다. 메모와 사진을 선택한 뒤 업로드하기를 누른다. 사진은 로컬 브라우저에만 보관한다. 저장된 사진을 외부에 자동 전송하지 않는다. 받은 사진은 파일명과 촬영 메모를 먼저 대조한다. 허용된 설명만 있을 때도 수정한다. 같은 시점의 수정 전후를 보여 주고 남은 질문에 한해 3단계를 반복한다.
 
 ## 5. 정밀 렌더 기능을 모델에 연결한다
+
+**Blender 정밀 렌더는 실제 학교에서 같은 위치와 방향으로 찍은 사진에 가까운 결과를 목표로 한다.** 웹 탐방용 모형은 가볍게 유지하고, 학교별 제작 사본에서 정밀 렌더 버튼이 호출하는 Blender 코드에 외벽, 창과 유리, 수목, 운동장의 재질과 입체 구조를 구현한다. 재질과 조명 기준을 따른다. 건물의 배치와 비례, 카메라 위치와 투영 방식, 화각 또는 화면 범위, 계절과 낮밤은 유지한다. 해상도와 샘플 수를 높인 것만으로 실사 표현을 완료했다고 안내하지 않는다.
+
+학교가 사용을 허용한 자료로 색상, 재료와 크기를 대조하고, 자료가 없는 부분은 추정임을 알린다. 사진 등록과 모델 보정을 구분하고, 앱이 편집한 원본을 읽는지 코드로 장면을 다시 만드는지 설명한다. 재질을 구현한 경로와 실제 출력으로 확인한 항목을 구분한다. 기본 도구는 학교별 설정과 `tools/blender_scene.py`, `tools/campus_materials.py`, `tools/campus_trees.py`를 편집 원본과 PNG에 공통으로 사용한다. 손으로 편집한 .blend 파일을 자동으로 읽지 않는다. 첫 시안에 별도 시험 렌더를 요구하지 않는다.
 
 학교별 로컬 앱은 첫 실행부터 **Blender 정밀 렌더 시작하기** 버튼을 제공한다. 외관을 보정한 뒤에는 고화질 출력 안내에 따라 실제로 실행 중인 앱의 주소, 추천 구도, 버튼, 1920px 선택과 저장 폴더를 안내한다. 카메라 방향과 확대, 화면 비율, 계절과 낮밤, 교외 배경을 유지한다. 교사가 출력할 때까지 기다리거나 시험 렌더와 검증 보고서를 요구하지 않는다. 4K 이상은 시간과 저장 용량, 메모리 경고를 표시하고 시작 전에 선택을 확인한다. 진행 중에는 중지할 수 있게 한다.
 
@@ -163,7 +169,19 @@ python3 -B tools/setup.py --launch --index ../school/index.html
 
 앱을 종료하려면 실행한 창에서 Ctrl+C를 누릅니다. 렌더가 진행 중이라면 먼저 완료하거나 중지하세요. 다음에 열 때는 두 번째 명령만 사용합니다. `--index`를 빼면 가상의 예제 학교가 열립니다. 다른 컴퓨터에서 이미 만든 앱을 다시 열 때는 `--install --launch --index ../school/index.html`을 쓸 수 있습니다.
 
-두 파일은 같은 배치 정보를 사용합니다. Blender에서 직접 편집한 내용은 웹에 자동 반영되지 않습니다. 변경한 형상은 앱에도 반영하세요. 건물의 방향과 형태, 정문, 조경, 도로가 기본 형식보다 복잡하면 GPT가 학교별 앱과 Blender 변환부를 함께 확장하고 다른 학교용 도구와 분리해 보관합니다.
+학교별 설정과 Blender 제작 코드를 바탕으로 편집 원본과 PNG를 각각 만듭니다. 사진을 등록하거나 `campus.blend`를 직접 편집해도 앱과 PNG는 자동으로 바뀌지 않습니다. 재질 설정과 학교별 제작 코드에도 수정한 내용을 반영하세요. 건물의 방향과 형태, 정문, 조경, 도로가 기본 형식보다 복잡하면 GPT가 학교별 앱과 Blender 변환부를 함께 확장하고 다른 학교용 도구와 분리해 보관합니다.
+
+### 촬영 지시서를 연결해 다시 열기
+
+GPT가 학교별 촬영 지시서를 만들었다면 아래 명령으로 로컬 앱을 다시 엽니다. Windows에서는 `python3` 대신 `py -3`을 씁니다. 기존 서버를 먼저 종료하고 같은 주소를 사용하세요.
+
+```sh
+python3 -B tools/setup.py --launch --index ../school/index.html --guide ../work/guide-camera.pdf
+```
+
+**사진 등록 → 촬영 구도 보기**를 누르면 아직 사진을 올리지 않은 첫 장면이 열립니다. 인쇄할 때는 **PDF 열기**나 **PDF 저장**을 누르세요. 파일을 연결하지 않아도 기존 PDF와 JSON을 직접 올리거나 시점을 고정해 사진을 등록할 수 있습니다.
+
+지시서 연결에는 최신 템플릿으로 만든 학교별 앱과 교명, 주소가 일치하는 좌표 PDF가 필요합니다. 앱이나 지시서를 수정하면 서버를 다시 시작하세요. 이전에 만든 학교의 맞춤 화면은 따로 보관하고 새 기능을 작업 사본에 옮기세요.
 
 ### 주변 경관을 넣는 방법
 
@@ -328,22 +346,31 @@ GPT는 같은 자료에서 인쇄할 표와 앱이 읽을 장면 목록을 만�
 제작자는 학교별 비공개 작업 폴더에 `shots.json`과 `print.pdf`를 만든다. 저장소에서 다음 명령으로 좌표를 담은 새 PDF를 만든다. 암호와 서명이 없는 인쇄용 원본을 쓴다. 지시서는 공개 저장소와 웹 배포 폴더에 넣지 않는다.
 
 ```sh
-python3 tools/photo_guide.py ../work/shots.json ../work/print.pdf ../work/guide.pdf
+python3 tools/photo_guide.py ../work/shots.json ../work/print.pdf ../work/guide-camera.pdf
 ```
 
-앱에서 `guide.pdf`를 열어 첫 장면과 마지막 장면, 사진 저장과 건너뛰기를 시험한다. 인쇄용 표의 번호와 구도를 대조하고 문제가 있으면 파일을 고친다. 교사에게는 **guide.pdf 한 파일로 시작**하도록 안내한다. PDF를 다시 인쇄해 저장하면 좌표가 사라질 수 있어 `shots.json`도 함께 보관한다. 기본 앱은 외관용이며 실내 지시서는 허가받은 실내 모형의 좌표계를 확인한 뒤 별도로 만든다.
+로컬 앱 실행 명령에 `--guide ../work/guide-camera.pdf`를 붙여 같은 학교 앱을 다시 연다. 교명과 주소가 모두 일치하는 파일 한 개만 연결한다. 주소가 없는 구형 지시서는 별도 업로드로 열 수 있다. 한 번 연결하면 서버를 종료할 때까지 그 판의 구도와 인쇄본을 함께 사용한다. 지시서를 바꿀 때는 표와 지도에도 판 번호를 적고 새 작업 폴더에 저장한다. 촬영 위치가 달라진 장면은 기존 사진과 섞이지 않게 새 번호를 부여한다.
+
+기능을 검수할 때는 인쇄용 표와 첫 장면, 마지막 장면의 번호와 구도를 대조한다. 교사에게는 먼저 로컬 앱의 촬영 구도를 안내한다. 파일로 구도를 불러올 때는 좌표가 든 `guide-camera.pdf`를 제공한다. PDF를 다시 인쇄해 저장하면 좌표가 사라질 수 있어 `shots.json`도 함께 보관한다. 기본 앱은 외관용이며 실내 지시서는 허가받은 실내 모형의 좌표계를 확인한 뒤 별도로 만든다.
+
+### 인쇄용 파일과 앱용 좌표의 호환성
+
+- 좌표가 들어 있는 기존 PDF와 JSON의 불러오기를 유지한다. 일반 PDF 뷰어에서 열람할 인쇄용 원본도 따로 보존한다. 서버는 앱용 파일에서 제작 도구가 넣은 좌표 줄만 걷어 내고 원래 인쇄본을 제공한다. 앱용은 `guide-camera.pdf`, 일반 열람용 다운로드 이름은 `guide.pdf`로 정한다. PDF 제목과 내용에는 한글 교명을 유지한다.
+- 제작용 로컬 앱에서 **PDF 열기**와 **PDF 저장**을 구분한다. 서버는 해당 학교의 지정된 인쇄용 PDF만 제공한다. MIME 형식은 `application/pdf`, 응답 헤더는 각각 `Content-Disposition: inline; filename="guide.pdf"`와 `Content-Disposition: attachment; filename="guide.pdf"`를 사용한다. 임의의 파일 경로를 요청에서 받지 않는다. 공개본에는 지시서와 다운로드 기능을 넣지 않는다.
+- 학교별 앱에 **촬영 구도 보기**를 제공해 업로드 없이 장면을 확인할 수 있게 한다. 좌표가 없는 PDF를 등록할 때는 현재 학교에 연결한 인쇄본과 파일 전체가 바이트 단위로 일치할 때만 해당 구도를 불러온다. 파일명만 같은 다른 문서는 자동 연결하지 않는다. 일치하지 않으면 좌표가 포함된 PDF나 JSON을 안내한다.
+- 검수할 때 실제 저장한 파일을 브라우저와 별도 PDF 뷰어로 다시 열고, 앱에서 첫 장면과 마지막 장면을 확인한다. 파일 내용과 파일명, 저장 경로, 전달 방식 중 무엇이 오류에 영향을 줬는지 구분한다. 동시에 여러 조건을 바꿨다면 특정 원인으로 단정하지 않는다.
 
 ### 촬영 지시서를 보낼 때
 
 인쇄물 첫머리와 GPT 답변에 촬영 목적과 첫 장면을 적는다. 지시서에 실제로 있는 번호와 장소를 사용한다. 촬영이 끝난 뒤 열어야 할 로컬 앱과 파일을 바로 찾을 수 있게 연결한다.
 
-> 계단 아래 길이 어디로 이어지는지 모델에 반영하려고 합니다. E01에 적힌 운동장 가장자리에서 계단 끝과 오른쪽 기둥이 함께 보이게 찍어 주세요. E01.jpg로 저장한 뒤 로컬 앱에서 ‘사진 등록 → 촬영 지시서 업로드’를 누르고 첨부한 PDF를 여세요. E01 사진을 등록하면 다음 장면이 뜹니다.
+> 계단 아래 길이 어디로 이어지는지 모델에 반영하려고 합니다. E01에 적힌 운동장 가장자리에서 계단 끝과 오른쪽 기둥이 함께 보이게 찍어 주세요. E01.jpg로 저장한 뒤 로컬 앱에서 ‘사진 등록 → 촬영 구도 보기’를 누르세요. 인쇄할 지도가 필요하면 ‘PDF 저장’을 누르세요. E01 사진을 등록하면 다음 장면이 뜹니다.
 
 사진 등록을 마치면 이 브라우저에만 저장된다는 점을 안내한다. GPT에 전달해도 되는 사진은 번호와 메모를 함께 받고, 사진 없이 고칠 수 있는 곳은 교사의 설명으로 반영한다. 수정 전후를 같은 구도로 보여 준 뒤 남은 의문이 없으면 고화질 렌더를 권한다.
 
 ### 교사가 사진을 등록할 때
 
-1. **지시서에 있는 사진**은 로컬 앱에서 **사진 등록 → 촬영 지시서 업로드**를 누르고 받은 PDF를 연다. 첫 장면과 번호를 보고 해당 사진을 고른다. 메모를 확인하고 **업로드하기**를 누르면 다음 장면이 뜬다. PDF가 열리지 않으면 함께 받은 JSON을 고른다.
+1. **지시서에 있는 사진**은 로컬 앱에서 **사진 등록 → 촬영 구도 보기**를 누른다. 별도로 받은 지시서는 **촬영 지시서 업로드**에서 연다. 첫 장면과 번호를 보고 해당 사진을 고른다. 메모를 확인하고 **업로드하기**를 누르면 다음 장면이 뜬다. PDF가 열리지 않으면 함께 받은 JSON을 고른다.
 2. **건너뛰기**를 누르면 사진이 없는 곳을 나중에 채울 수 있다. 목록에서 원하는 번호를 다시 고르거나 같은 브라우저에서 지시서를 다시 연다. 이미 저장한 사진은 그대로 남는다.
 3. **지시서에 없는 사진**은 **직접 등록으로**를 누르거나 처음부터 지시서를 열지 않고 등록한다. 화면을 끌어 각도를 맞추고 Shift와 드래그로 이동한다. 휠로 확대한다. 휴대폰은 한 손가락으로 회전하고 두 손가락으로 이동하거나 확대한다. **시점 고정**을 누르고 X01 같은 번호와 메모를 넣어 사진을 올린다. **배치도에 촬영 위치 표시**를 열면 실제로 선 곳과 바라본 곳도 표시할 수 있다.
 4. 기본 앱은 현재 주소와 브라우저의 IndexedDB에 사진과 기록을 보관한다. 주소, 프로필, 기기를 바꾸거나 브라우저 데이터를 지우기 전에 **원본과 기록 ZIP**을 개인 보관용으로 저장한다. **기록 JSON**에도 위치와 메모가 있다.
@@ -421,7 +448,7 @@ Blender에서 학교별 원본을 저장한 뒤, 열람용 HTML 한 파일에 �
 
 ## 교사용 사진 등록과 출력
 
-로컬에서는 사진 등록 순서를 따른다. 사진 등록 패널에 **촬영 지시서 업로드**와 **직접 등록하기**를 함께 둔다. 지시서의 각 번호에 맞춰 촬영 구도를 보여 주고 저장하면 다음 미등록 번호로 넘긴다. 직접 등록할 때는 교사가 시점을 고정한다. 촬영 번호, 시점, 지도에 표시한 두 점과 방향을 저장한다. 사진을 고르는 동안 모형이 돌지 않게 한다. 정밀 렌더는 로컬 실행 도구에서만 열 수 있다. 공개본은 사진 패널, 파일 선택, 브라우저 사진 저장 코드, 렌더 기능과 내려받기 메뉴를 제거한다. 학교별 추가 로컬 기능은 제작 전용 구역 안에 둔다. 실내 자료는 처음부터 별도 보관한다.
+로컬에서는 사진 등록 순서를 따른다. 학교별 지시서를 연결한 경우 사진 등록 패널 맨 위에 **촬영 구도 보기**를 둔다. 바로 아래 **PDF 열기**와 **PDF 저장**에서는 인쇄용 원본을 제공한다. **촬영 지시서 업로드**와 **직접 등록하기**도 유지한다. 지시서의 각 번호에 맞춰 촬영 구도를 보여 주고 저장하면 다음 미등록 번호로 넘긴다. 직접 등록할 때는 교사가 시점을 고정한다. 촬영 번호, 시점, 지도에 표시한 두 점과 방향을 저장한다. 사진을 고르는 동안 모형이 돌지 않게 한다. 정밀 렌더는 로컬 실행 도구에서만 열 수 있다. 공개본은 사진 패널, 파일 선택, 브라우저 사진 저장 코드, 렌더 기능과 내려받기 메뉴를 제거한다. 학교별 추가 로컬 기능은 제작 전용 구역 안에 둔다. 실내 자료는 처음부터 별도 보관한다.
 
 ## 학교명과 제작자 표시
 
@@ -437,7 +464,7 @@ Blender에서 학교별 원본을 저장한 뒤, 열람용 HTML 한 파일에 �
 ## 다음 단계 안내와 주변 경관
 
 - 교사 화면에서 지시서에 맞춘 촬영을 안내한다. 마지막 사진을 저장하면 번호별 수정점을 GPT에 전달하는 방법을 알려 준다. 사진 등록만으로 모델이 자동으로 바뀐다고 설명하지 않는다.
-- 로컬 앱 오른쪽 위에 ‘Blender 정밀 렌더 시작하기’를 둔다. 파일로 열었으면 버튼에서 제작용 앱 실행 방법을 보여 준다. 출력이 끝나면 저장한 파일명과 비공개 웹 배포를 요청하는 방법을 안내한다. 공개 웹에는 이 버튼과 안내를 넣지 않는다.
+- 로컬 앱 오른쪽 위에 ‘Blender 정밀 렌더 시작하기’를 둔다. 파일로 열었으면 버튼에서 제작용 앱 실행 방법을 보여 준다. 출력 전에 등록한 사진과 편집 파일의 변경 사항이 어디까지 반영되는지 설명한다. 출력이 끝나면 저장한 파일명과 비공개 웹 배포를 요청하는 방법을 안내한다. 공개 웹에는 이 버튼과 안내를 넣지 않는다.
 - 학교와 같은 좌표로 도로, 보도, 녹지와 이웃 건물을 그린다. 배경을 넣어도 첫 화면의 중심과 확대율은 교내 건물과 운동장 기준으로 유지한다. 이웃 건물은 학교 건물로 선택되지 않게 한다.
 
 ## 해밀고 탐방 앱의 화면 기준
@@ -524,6 +551,41 @@ PC 1440×900, 휴대폰 320×568과 390×844, 가로 844×390, 터치 태블릿 
 3. 긴 변 3840px와 7680px를 고르면 시간과 메모리, 디스크 사용량 경고와 확인을 표시한다. 같은 화면 비율에서 1920px 기준 픽셀 수는 각각 4배와 16배다. 압축 전 RGB 용량은 가로 × 세로 × 3바이트로 추산한다. PNG 크기와 실제 시간은 시험 결과로 판단한다. 실측한 해상도와 시간을 기록하고 장시간 작업은 교사가 확인한 뒤 진행한다.
 4. 템플릿은 단순화된 외관을 그린다. 학교별 형상이나 재질을 추가할 때는 학교 전용 폴더에 도구를 복사해 tools/blender_scene.py와 렌더 전달 형식에도 같은 변경을 반영한다. 실제 촬영 느낌은 창 깊이, 반사, 인접 건물, 광원과 시선 높이에 좌우된다. 해상도만 높여도 세부 구조가 새로 생기지는 않는다.
 
+### 학교마다 다른 외벽과 운동장 설정하기
+
+아래는 첫 건물이 적벽돌, 둘째 건물이 밝은 도장면이고 운동장은 마사토인 경우다. 학교별 `site.json`의 `blocks`, `field`와 같은 단계에 `materials` 항목을 추가한다. 기존 운동장 위치와 크기는 그대로 둔다.
+
+```json
+{
+  "materials": {
+    "walls": ["brick", {"type": "paint", "color": "ebe8df"}],
+    "field": "granite",
+    "track": {"type": "rubber", "color": "b46048"}
+  }
+}
+```
+
+- `walls`는 `blocks`에 적은 건물 순서대로 쓴다. 벽돌은 `brick`, 콘크리트는 `concrete`, 도장면은 `paint`, 금속 패널은 `metal`이다.
+- `field`와 `track`은 각각 마사토 `granite`, 모래 `sand`, 인조잔디 `turf`, 우레탄 `rubber`, 운동 코트 `court` 중에서 고른다. 운동장 재질을 바꿔도 경기장 선과 트랙 모양은 유지된다. 실제 배치가 다르면 학교별 코드에서 선과 경계도 고친다.
+- 색은 #을 뺀 여섯 자리 RGB로 쓴다. 재질을 생략하면 벽돌, 인조잔디, 우레탄 트랙을 쓴다. 현장 사진에서 확인하지 못한 값은 교사에게 추정이라고 알린다.
+- 재질을 고친 뒤 제작 명령으로 새 폴더에 학교 모델과 앱을 다시 만든다. `tools/surfaces.py`가 학교별 값을 정리하고, `tools/campus_materials.py`가 재료마다 표면과 반사를 만든다. 창틀과 창턱은 `tools/blender_scene.py`, 나무는 `tools/campus_trees.py`에서 다듬는다.
+- 편집 원본과 PNG는 이 설정과 코드를 공유한다. 로컬 앱은 렌더 버튼을 누를 때 화면의 배치와 구도로 장면을 다시 만든다. 등록한 사진과 `campus.blend`에서 손으로 바꾼 부분은 자동 반영되지 않는다. 직접 편집한 파일을 그대로 출력하려면 그 파일을 Blender에서 열어 렌더한다.
+
+### 정밀 렌더의 재질과 조명 기준
+
+학교별 도구의 `tools/local_app.py`에서 실제로 실행하는 장면 생성 코드를 확인한다. 기본 경로는 `tools/blender_scene.py`다. 모델을 저장할 때와 PNG를 출력할 때 같은 재질 정의를 사용한다. 색상이 같아도 재료가 다르면 별도 재질로 지정한다. 웹용 저해상도 형상과 렌더용 세부 형상은 같은 위치와 치수를 공유한다.
+
+| 대상 | 구현할 표현 | 같은 구도에서 확인할 점 |
+|---|---|---|
+| 외벽 | 학교에 쓰인 벽돌, 콘크리트, 도장, 금속 패널을 구분한다. 실제 크기에 맞춰 줄눈, 표면 요철, 거칠기와 미세한 색 차이를 적용한다. | 가까이서 줄눈과 창 주변의 깊이가 보이고 층마다 무늬 크기가 일관된다. |
+| 창과 유리 | 창틀, 창턱과 유리면 사이에 깊이를 둔다. 관찰 각도에 따라 하늘과 주변 수목의 반사가 달라지도록 유리 재질을 설정한다. | 정면과 사선의 반사가 달라지고 유리가 불투명한 단색 판처럼 보이지 않는다. 실내가 미승인인 경우 비공개 공간을 재현하지 않는다. |
+| 나무 | 줄기, 가지, 잎을 구분한다. 가까운 나무는 잎 무리와 빛의 투과를 표현하고 먼 나무는 복제 인스턴스로 계산량을 줄인다. | 수목의 크기와 윤곽이 다양하고 바닥에 잎 사이로 빛이 드는 그림자가 생긴다. |
+| 운동장 | 마사토, 모래, 인조잔디, 우레탄, 운동 코트 바닥을 구분한다. 입자, 잔디 결, 미세한 요철, 라인과 경계부를 실제 크기로 표현한다. | 바닥별 질감과 반사 차이가 드러나며 사진에서 확인되지 않은 시설은 추정으로 표시한다. |
+
+Blender Cycles에서 하늘과 태양의 방향, 간접광, 접촉 그림자와 노출을 함께 맞춘다. 먼저 절차적 재질을 사용하고, 외부 텍스처나 환경 이미지는 이용이 허용된 자료만 로컬에 보관한다. 사진을 등록하는 것만으로 재질이 자동 적용된다고 설명하지 않는다.
+
+기능 검수 시 전경 한 곳과 학생 눈높이의 근경 한 곳을 고른다. 각 시점에서 기본 출력과 개선 출력을 **같은 해상도와 구도**로 비교한다. 특히 창 반사, 벽면 깊이, 나뭇잎 그림자와 운동장 표면을 확대해서 확인한다. 확인한 실제 자료와 추정한 부분, 렌더 시간과 기기를 기록한다. 이 검수는 제작 도구를 개선할 때 수행하며 교사의 첫 시안 열람을 지연시키지 않는다.
+
 ## 4. 학교 소개 영상이 필요할 때
 
 Blender 원본에서 ‘주변 지면과 녹지’, ‘주변 도로와 보도’, ‘주변 수목’, ‘이웃 건물’ 컬렉션을 촬영 방향에 맞춰 보완한다. 정문 쪽으로 물러나는 마지막 장면과 운동장 너머를 비스듬히 내려다보는 장면에서 바닥 끝이나 도로 단면이 보이지 않도록 배경을 화면 밖까지 잇는다. 나무와 이웃 건물이 학교를 가리면 실제 위치와 카메라 높이를 먼저 살핀다. 임시 배경이 남은 곳은 교사에게 알려 준다.
@@ -569,7 +631,7 @@ GitHub에 있는 원본은 여러 학교가 함께 쓰는 제작 지침과 템�
 
 ## 1. 공개할 파일 준비하기
 
-로컬에서 외관 사본 추출을 마치고 새 폴더의 index.html만 엽니다. **사진 등록**, **업로드하기**, **Blender 정밀 렌더 시작하기**와 앱 다운로드가 없어야 합니다. 실내 자료가 압축 파일이나 지도, 초기 요청에 섞여 있는지도 살핍니다.
+로컬에서 외관 사본 추출을 마치고 새 폴더의 index.html만 엽니다. **사진 등록**, **촬영 구도 보기**, 지시서 PDF와 좌표, **업로드하기**, **Blender 정밀 렌더 시작하기**와 앱 다운로드가 없어야 합니다. 실내 자료가 압축 파일이나 지도, 초기 요청에 섞여 있는지도 살핍니다.
 
 학교에서 외부 공유를 허락한 외관, 건물 이름과 안내 문장만 골라 별도 사본을 만드세요. 앱 파일에 들어 있는 사진과 지도도 확인합니다. 실내 모형과 도면, 개인 정보, 인증 정보, 설치 파일, 다운로드 기능, 제작용 렌더 기능은 제외합니다.
 
@@ -913,15 +975,15 @@ function draw(){
   for(const sign of [-1,1])pad('#ffedb780',rx,ry+sign*rt*.43,rw,.28);
   pad(color('#f5ecd7','#7b8b88'),gate,ry+rt/2+6,9,12);
   for(let j=-3;j<=3;j++)pad('#ffffffcc',gate+j,ry,.6,rt*.78);
-  const r=Math.min(fw,ft)/2;
+  const r=Math.min(fw,ft)/2, surfaces=SITE.materials;
   for(let j=0;j<6;j++){
     const m=r*j*.045;
-    round(j===5?color(snow?'#d2dfd4':'#6ca26d','#386254'):color('#c87359','#784b42'),
+    round(j===5?color(snow?'#d2dfd4':'#'+(surfaces?.field?.color??'6ca26d'),'#386254'):color('#'+(surfaces?.track?.color??'c87359'),'#784b42'),
        fx,fy,fw-2*m,ft-2*m,r-m);
     g.strokeStyle='#ffffffb0';g.lineWidth=.22;g.stroke();
   }
   const W=fw*.64,H=ft*.57;
-  for(let i=0;i<8;i+=2)rect('#ffffff15',fx-W/2+W*i/8,fy-H/2,W/8,H);
+  if((surfaces?.field?.type??'turf')==='turf')for(let i=0;i<8;i+=2)rect('#ffffff15',fx-W/2+W*i/8,fy-H/2,W/8,H);
   g.strokeRect(fx-W/2,fy-H/2,W,H);pad('#ffffffbf',fx,fy,.24,H);
   for(const sign of [-1,1])g.strokeRect(fx+sign*W/2,fy-H*.24,-sign*W*.12,H*.48);
   g.beginPath();g.arc(fx,fy,r*.21,0,7);g.stroke();
@@ -973,7 +1035,9 @@ function draw(){
         for(let z=0;z<Math.min(14,Math.floor(H/3.7));z++)rect(color('#85999e','#ebc987'),0,1.3+z*3.7,len,1);
         g.restore();continue;
       }
-      face([base[i],base[j],top[j],top[i]],color(i%2?'#985743':'#bd7251','#514344'));
+      const wall=surfaces?.walls?.[blocks.indexOf(B)]?.color;
+      face([base[i],base[j],top[j],top[i]],color(wall?'#'+wall:'#bd7251','#514344'));
+      if(i%2)face([base[i],base[j],top[j],top[i]],'#18232e38');
       g.save();g.transform(dx/len,(base[j][1]-m)/len,0,-k*b,l,m);
       rect(color('#f3e8cf','#847c68'),0,H-.45,len,.45);
       const cols=Math.max(1,Math.floor(len/3)),cw=len/cols,ch=H/n;
@@ -1123,7 +1187,9 @@ window.onresize();select();
 #photoGuide button:hover{background:#38635a}
 #photoGuide button:disabled{opacity:.45;cursor:default}
 #photoGuide #guideLoad,#photoGuide #guideSample,#photoGuide select{width:100%;display:block;margin:6px 0}
-#photoGuide #guideLoad{background:#a2ead2;color:#10342a;font-weight:700}
+#photoGuide #guideViewPlan,#photoGuide #localGuide[hidden]+#guideLoad{background:#a2ead2;color:#10342a;font-weight:700;width:100%;margin-top:6px}
+#photoGuide .guideRow a{flex:1;color:#e9f6f2;text-align:center;border:1px solid #ffffff40;border-radius:10px;padding:10px 4px;margin:6px 0;text-underline-offset:3px}
+#photoGuide .guideRow a:hover{background:#38635a}
 #photoGuide .guideRow{display:flex;justify-content:space-between;align-items:center;gap:6px}
 #photoGuide .guideRow b{flex:1;color:#a2ead2;font-variant-numeric:tabular-nums}
 #photoGuide .guideRow button{flex:1}
@@ -1262,13 +1328,17 @@ launchHelp.onclick=()=>{
 document.body.append(launchHelp);
 // Self-contained so the teaching template can use the same reader offline.
 // Files supply only labels and numeric camera vectors. No embedded PDF code runs.
-function setupGuide({root,school,address,sample,legacy,valid,existing,onStep,onExit,selected}) {
+function setupGuide({root,school,address,sample,valid,existing,onStep,onExit,selected}) {
  const $=id=>root.querySelector('#'+id);
  root.innerHTML=`
  <div id="guideOpen">
+  <div id="localGuide" hidden>
+   <button type="button" id="guideViewPlan">촬영 구도 보기</button>
+   <div class="guideRow"><a id="guidePrint" target="_blank" rel="noopener noreferrer">PDF 열기</a><a id="guideSave" download="guide.pdf">PDF 저장</a></div>
+  </div>
   <button type="button" id="guideLoad">촬영 지시서 업로드</button>
   <input hidden id="guideFile" type="file" accept=".json,.pdf,application/pdf,application/json">
-  <small>학교 모습을 더 정확히 담으려면 지시서대로 찍어 주세요. PDF나 JSON을 연 뒤 화면의 번호에 맞는 사진을 올리세요.</small>
+  <small id="guideHint">촬영 지시서 PDF나 JSON을 열고 번호에 맞춰 사진을 올리세요. 지시서가 없으면 원하는 시점을 직접 고정해도 됩니다.</small>
   <button type="button" id="guideSample"></button>
  </div>
  <div id="guideActive" hidden>
@@ -1279,6 +1349,15 @@ function setupGuide({root,school,address,sample,legacy,valid,existing,onStep,onE
  </div>
  <div id="guideMessage" role="status"></div>`;
  const file=$('guideFile'),menu=$('guideStep'),message=$('guideMessage');
+ const node=document.getElementById('campusPlan');
+ const bound=node&&location.hostname==='127.0.0.1'?JSON.parse(node.textContent):null;
+ if(bound&&/^\/guide\/[0-9a-f]{40}$/.test(bound.prefix)){
+  $('localGuide').hidden=false;
+  $('guidePrint').href=bound.prefix+'/guide.pdf';
+  $('guideSave').href=bound.prefix+'/save/guide.pdf';
+  $('guideViewPlan').onclick=()=>start(null,bound.plan);
+  $('guideHint').textContent='촬영 구도 보기를 누르면 첫 미등록 장면이 열립니다. 지시서는 guide.pdf로 저장됩니다. 다른 지시서가 있다면 업로드하세요.';
+ }
  $('guideSample').textContent=sample.name;
  let shots=[],done=new Set(),index=-1,pending=false,token=0,practice=false;
  const current=()=>shots[index];
@@ -1315,9 +1394,14 @@ function setupGuide({root,school,address,sample,legacy,valid,existing,onStep,onE
   // A single, bounded data comment immediately before the PDF trailer pointer.
   const entry=decoder.decode(bytes.slice(-1500000)).match(/\n%CAMPUS_GUIDE_V1:([A-Za-z0-9+\/=]+)\r?\nstartxref\s+\d+\s+%%EOF\s*$/);
   if(entry)return JSON.parse(decoder.decode(Uint8Array.from(atob(entry[1]),c=>c.charCodeAt(0))));
-  const original=legacy&&await legacy(bytes);
-  if(original)return original;
-  throw Error('촬영 좌표가 없는 PDF입니다. 함께 받은 JSON을 열거나 원하는 시점을 직접 고정하세요.');
+  // Compare locally. The selected file never goes to the HTTP server.
+  if(bound&&f.size===bound.size){
+   const response=await fetch(bound.prefix+'/guide.pdf',{mode:'same-origin',cache:'no-store',redirect:'error'});
+   if(!response.ok)throw Error('지시서 연결이 바뀌었습니다. 로컬 앱을 다시 열어 주세요.');
+   const original=new Uint8Array(await response.arrayBuffer()),selectedBytes=new Uint8Array(bytes);
+   if(original.length===selectedBytes.length&&original.every((v,i)=>v===selectedBytes[i]))return bound.plan;
+  }
+  throw Error('촬영 좌표가 없는 PDF입니다. 현재 학교에 연결된 인쇄본과 같은 파일만 열 수 있습니다. 좌표가 담긴 PDF나 JSON을 선택하거나 시점을 직접 고정하세요.');
  }
  function busy(flag) {
   pending=flag;root.inert=flag;root.setAttribute('aria-busy',String(flag));

@@ -37,6 +37,7 @@
       <h2><span id="renderHeading">Blender 정밀 렌더</span>
         <button id="renderClose" aria-label="닫기" autofocus>✕</button></h2>
       <p id="renderView"></p>
+      <p>현재 구도와 학교별 설정으로 Blender가 장면을 다시 만듭니다. 등록한 사진과 campus.blend에서 직접 고친 부분은 자동으로 반영되지 않습니다.</p>
       <section class="choice">
         <label>긴 변 기준
           <select id="renderQuality">
@@ -86,7 +87,7 @@
       if (current !== sequence) return;
       if (response.status === 409) return request('status');
       if (response.status === 400 || response.status === 413) {
-        message.textContent = '배치 데이터와 카메라 범위를 확인하세요. 모델의 수치나 개수가 허용 범위를 벗어났습니다.';
+        message.textContent = '배치 데이터, 카메라 범위와 학교별 재질 설정을 확인하세요.';
         start.disabled = false;
         return;
       }
@@ -139,6 +140,7 @@
     request('render', {
       camera: view, edge, confirmed: edge >= 3840,
       site: [centerX, centerY, spanX, spanY], road, field, surroundings: SITE.surroundings,
+      materials: SITE.materials,
       blocks: blocks.map(row => row.slice(1, 7)), trees: trees.map(t => t.slice(1, 4))
     });
   };

@@ -50,7 +50,7 @@ def model_data(site):
     camera = dict(projection='orthographic', target=[cx, cy, 0], yaw=.49, tilt=.72,
                   orthoWidth=span*1.6, orthoHeight=span, season='여름', night=False)
     data = validate(dict(camera=camera, edge=1920, field=field, road=road, trees=trees,
-                         surroundings=site.get('surroundings'),
+                         surroundings=site.get('surroundings'), materials=site.get('materials'),
                          blocks=blocks, site=[cx, cy, width, depth]))
     data['names'] = [row[0] for row in site['blocks']]
     data['school'] = site['name']
@@ -106,8 +106,10 @@ def build(data, destination):
             raise ValueError('건물 정보의 길이, 높이 또는 층수를 확인하세요.')
         site['blocks'].append([label(row[0]), *rect(row[1:5]), row[5], row[6], label(row[7])])
     site['surroundings'] = data.get('surroundings')
+    site['materials'] = data.get('materials')
     scene = model_data(site)
     site['surroundings'] = scene['surroundings']
+    site['materials'] = scene['materials']
     html = TEMPLATE.read_text(encoding='utf-8')
     start = html.index('const SITE = ') + len('const SITE = ')
     end = html.index(';\n</script>', start)

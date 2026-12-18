@@ -13,7 +13,7 @@ def export(source, destination):
         raise ValueError("로컬 전용 구역의 시작과 끝 표시를 확인하세요.")
     public = re.sub(re.escape(START) + r'.*?' + re.escape(END), '', text, flags=re.S)
     for token in ('LOCAL_BEGIN', 'LOCAL_END', 'indexeddb', 'campusCamera', 'photoPanel',
-                  'photoGuide', 'guideCanvas', 'CAMPUS_GUIDE_V1', '촬영 지시서 업로드',
+                  'photoGuide', 'guideCanvas', 'campusPlan', 'guide.pdf', 'CAMPUS_GUIDE_V1', '촬영 지시서 업로드',
                   '업로드하기', 'render-panel.js', 'renderOpen', 'launchHelp', 'tools/setup.py',
                   'type="file"', 'data:image/', '127.0.0.1'):
         if token.lower() in public.lower():

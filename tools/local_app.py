@@ -14,6 +14,8 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from landscape import surroundings
+from photo_guide import load_for_school
+from surfaces import surfaces
 
 HERE = Path(__file__).resolve().parent
 OUTPUT = Path.home() / 'School-Campus-Renders'
@@ -44,7 +46,7 @@ def find_blender():
 
 
 def validate(data):
-    # Only numeric geometry crosses this boundary. No paths, labels or code.
+    # Only numeric geometry and approved surfaces. No paths, labels or code.
     def check(value):
         if not value:
             raise ValueError
@@ -85,6 +87,7 @@ def validate(data):
     site, target = rect(data['site']), coords(c['target'], 3)
     extent = max(2000, math.dist(site[:2], target[:2]) + math.hypot(*site[2:]) + abs(target[2]) + 500)
     return dict(blocks=blocks, trees=trees, field=rect(data['field']), road=rect(data['road']),
+                materials=surfaces(data.get('materials'), len(blocks)),
                 surroundings=surroundings(data.get('surroundings'), site, data['road']),
                 site=site, target=target, distance=extent, yaw=number(c['yaw'], -1e8, 1e8),
                 tilt=number(c['tilt'], .01, 1.57), scale=max(w, h), night=c['night'], season=season,
@@ -170,7 +173,7 @@ class Handler(BaseHTTPRequestHandler):
         super().setup()
         self.connection.settimeout(10)
 
-    def reply(self, status, body=b'', kind='application/json'):
+    def reply(self, status, body=b'', kind='application/json', disposition=None):
         self.send_response(status)
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
@@ -178,7 +181,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Security-Policy', "default-src 'none'; script-src 'unsafe-inline'; "
                          "style-src 'unsafe-inline'; connect-src 'self'; img-src data: blob:; "
                          "frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
-        self.send_header('Content-Type', kind + '; charset=utf-8')
+        self.send_header('Content-Type', kind if disposition else kind + '; charset=utf-8')
+        if disposition:
+            self.send_header('Content-Disposition', disposition + '; filename="guide.pdf"')
+            self.send_header('Referrer-Policy', 'no-referrer')
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -186,9 +192,14 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get('Host') != self.server.host:
             return self.reply(403)
+        if self.server.guide:
+            prefix, pdf = self.server.guide
+            if self.path in (prefix+'/guide.pdf', prefix+'/save/guide.pdf'):
+                return self.reply(200, pdf, 'application/pdf',
+                                  'attachment' if self.path == prefix+'/save/guide.pdf' else 'inline')
         if self.path not in ('/', '/index.html'):
             return self.reply(404)
-        html = self.server.index.read_text(encoding='utf-8')
+        html = self.server.guide_html if self.server.guide else self.server.index.read_text(encoding='utf-8')
         panel = (HERE / 'render-panel.js').read_text(encoding='utf-8').replace('__LOCAL_KEY__', TOKEN)
         html = html.replace('</body>', '<script>' + panel + '</script></body>')
         self.reply(200, html.encode(), 'text/html')
@@ -224,13 +235,31 @@ def main():
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--no-browser', action='store_true')
     parser.add_argument('--index', type=Path, default=HERE.parent / 'template' / 'index.html')
+    parser.add_argument('--guide', type=Path, help='이 학교의 guide-camera.pdf')
     args = parser.parse_args()
     if not args.index.is_file() or args.index.suffix.lower() != '.html':
         parser.error('가상 캠퍼스 HTML 경로를 확인하세요.')
+    guide = guide_html = None
+    if args.guide:
+        try:
+            html = args.index.read_text(encoding='utf-8')
+            pdf, coords = load_for_school(args.guide, html)
+            marker = '<!-- LOCAL_BEGIN -->'
+            if marker not in html or 'id="guideViewPlan"' not in html:
+                parser.error('촬영 구도 보기를 지원하는 최신 템플릿의 학교별 로컬 앱을 지정하세요.')
+            prefix = '/guide/' + secrets.token_hex(20)
+            guide = (prefix, pdf)
+            payload = json.dumps(dict(prefix=prefix, plan=coords, size=len(pdf))).replace('<', r'\u003c')
+            # Bind one immutable school/plan/print snapshot until the server restarts.
+            tag = '<script type="application/json" id="campusPlan">' + payload + '</script>'
+            guide_html = html.replace(marker, marker + tag, 1)
+        except (OSError, ValueError, TypeError, OverflowError, RecursionError) as exc:
+            parser.error(f'촬영 지시서를 연결하지 못했습니다. {exc}')
     engine = Renderer(find_blender())
     with ThreadingHTTPServer(('127.0.0.1', args.port), Handler) as http:
         http.host = '127.0.0.1:' + str(http.server_port)
         http.engine, http.index = engine, args.index
+        http.guide, http.guide_html = guide, guide_html
         url = 'http://' + http.host + '/'
         print(url, '종료 Ctrl+C', engine.blender or 'Blender 4.5 이상을 설치하고 다시 실행하세요.', flush=True)
         if not args.no_browser:
