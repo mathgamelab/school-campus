@@ -23,6 +23,16 @@ SAMPLE = {
 
 
 class Tests(unittest.TestCase):
+    def test_project_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp).resolve() / '가상 캠퍼스'
+            for page in ['index.html', 'school/index.html', 'school/v2/index.html']:
+                engine = local_app.Renderer(None, project / page)
+                self.assertEqual(engine.output, project / '렌더링')
+            other = project / '다른 학교'
+            self.assertEqual(local_app.render_folder(other / 'index.html'), other / '렌더링')
+            self.assertEqual(local_app.Renderer(None).output, local_app.HERE.parent / '렌더링')
+
     def test_camera(self):
         cfg = local_app.validate(SAMPLE)
         self.assertEqual(cfg['size'], [960, 600])
@@ -47,16 +57,16 @@ class Tests(unittest.TestCase):
 
     @unittest.skipUnless(SMOKE, 'Use --smoke with Blender 4.5 or newer')
     def test_render(self):
-        engine = local_app.Renderer(local_app.find_blender())
-        self.assertIsNotNone(engine.blender)
-        old_folder = local_app.OUTPUT
         with tempfile.TemporaryDirectory() as directory:
-            local_app.OUTPUT = Path(directory)
+            project = Path(directory).resolve()
+            engine = local_app.Renderer(local_app.find_blender(), project / 'school' / 'index.html')
+            self.assertIsNotNone(engine.blender)
+            self.assertEqual(engine.output, project / '렌더링')
             try:
                 self.assertTrue(engine.start(local_app.validate(SAMPLE)))
                 engine.worker.join(timeout=180)
                 self.assertEqual(engine.state, 'done')
-                with (local_app.OUTPUT / engine.filename).open('rb') as f:
+                with (engine.output / engine.filename).open('rb') as f:
                     header = f.read(24)
                 self.assertEqual(header[:8], b'\x89PNG\r\n\x1a\n')
                 self.assertEqual(struct.unpack('>II', header[16:]), (960, 600))
@@ -64,7 +74,6 @@ class Tests(unittest.TestCase):
                 engine.cancel()
                 if engine.worker:
                     engine.worker.join()
-                local_app.OUTPUT = old_folder
 
 
 if __name__ == '__main__':

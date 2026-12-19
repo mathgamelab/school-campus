@@ -18,8 +18,19 @@ from photo_guide import load_for_school
 from surfaces import surfaces
 
 HERE = Path(__file__).resolve().parent
-OUTPUT = Path.home() / 'School-Campus-Renders'
 TOKEN = secrets.token_hex(32)
+
+
+def render_folder(index):
+    # Anchor to the selected project even when the launcher runs from another directory.
+    folder = Path(index).resolve().parent
+    if folder == HERE.parent / 'template':
+        folder = HERE.parent
+    elif folder.name == 'school':
+        folder = folder.parent
+    elif folder.parent.name == 'school' and re.fullmatch(r'v[0-9]+', folder.name):
+        folder = folder.parent.parent
+    return folder / '렌더링'
 
 
 def find_blender():
@@ -95,7 +106,8 @@ def validate(data):
 
 
 class Renderer:
-    def __init__(self, blender):
+    def __init__(self, blender, index=HERE.parent / "template" / "index.html"):
+        self.output = render_folder(index)
         self.blender = blender
         self.lock = threading.RLock()
         self.process = None
@@ -116,11 +128,11 @@ class Renderer:
         result = 'error'
         name = ''
         try:
-            OUTPUT.mkdir(mode=0o700, parents=True, exist_ok=True)
-            if shutil.disk_usage(OUTPUT).free < 512 * 1024**2:
+            self.output.mkdir(mode=0o700, parents=True, exist_ok=True)
+            if shutil.disk_usage(self.output).free < 512 * 1024**2:
                 result = 'full'
                 return
-            with tempfile.TemporaryDirectory(dir=OUTPUT) as folder:
+            with tempfile.TemporaryDirectory(dir=self.output) as folder:
                 dest = Path(folder) / 'render.png'
                 config = Path(folder) / 'scene.json'
                 config.write_text(json.dumps(scene), encoding='utf-8')
@@ -136,7 +148,7 @@ class Renderer:
                         if self.state == 'stopping':
                             return
                         name = datetime.now().strftime('Campus-%Y%m%d-%H%M%S-') + secrets.token_hex(3) + '.png'
-                        dest.replace(OUTPUT / name)
+                        dest.replace(self.output / name)
                         result = 'done'
         except OSError as exc:
             print('렌더 저장 또는 실행 오류', exc)
@@ -226,7 +238,8 @@ class Handler(BaseHTTPRequestHandler):
         except (KeyError, IndexError, TypeError, ValueError, AttributeError, OverflowError, RecursionError):
             return self.reply(400)
         with engine.lock:
-            status = dict(state=engine.state, file=engine.filename)
+            status = dict(state=engine.state, file=engine.filename, folder=str(engine.output),
+                          path=str(engine.output / engine.filename) if engine.filename else "")
         self.reply(200, json.dumps(status).encode())
 
 
@@ -255,7 +268,8 @@ def main():
             guide_html = html.replace(marker, marker + tag, 1)
         except (OSError, ValueError, TypeError, OverflowError, RecursionError) as exc:
             parser.error(f'촬영 지시서를 연결하지 못했습니다. {exc}')
-    engine = Renderer(find_blender())
+    engine = Renderer(find_blender(), args.index)
+    print('정밀 렌더 저장 폴더', engine.output, flush=True)
     with ThreadingHTTPServer(('127.0.0.1', args.port), Handler) as http:
         http.host = '127.0.0.1:' + str(http.server_port)
         http.engine, http.index = engine, args.index

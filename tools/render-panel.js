@@ -13,7 +13,7 @@
     #renderDialog label {display:flex;align-items:center;justify-content:space-between;gap:9px}
     #renderQuality {padding:7px 12px;max-width:68%;border:1px solid var(--line)}
     #renderDialog :is(p,output) {font-size:14px;line-height:1.55}
-    #renderDialog output {display:block;color:var(--ac);white-space:pre-line}
+    #renderDialog output {display:block;color:var(--ac);overflow-wrap:anywhere;white-space:pre-line}
     #renderDialog .choice {margin:14px 0;padding:12px 0;border-block:1px solid var(--line)}
     #renderDialog .choice p {margin-bottom:0}
     #renderDialog #renderWarning {color:#ffcf9e}
@@ -50,7 +50,7 @@
         <p id="renderDimensions"></p>
         <p id="renderWarning" hidden></p>
       </section>
-      <p>PNG 파일은 사용자 홈 폴더의 School-Campus-Renders에 저장됩니다. 완료될 때까지 로컬 서버를 켜 두세요.</p>
+      <p>PNG는 현재 프로젝트의 렌더링 폴더에 저장됩니다.<br><span style="overflow-wrap:anywhere" id="renderFolder"></span><br>완료될 때까지 로컬 서버를 켜 두세요.</p>
       <output id="renderStatus" role="status">Blender를 확인하고 있습니다.</output>
       <button id="renderStart" disabled>Blender 정밀 렌더 시작하기</button>
       <button id="renderCancel" hidden>렌더 중지</button>
@@ -92,8 +92,9 @@
         return;
       }
       if (!response.ok) throw Error();
-      const {state, file} = await response.json();
+      const {state, file, folder, path: saved} = await response.json();
       if (current !== sequence) return;
+      get('renderFolder').textContent = folder || '';
       locked = state === 'running' || state === 'stopping';
       get('renderView').hidden = locked;
       dialog.querySelector('.choice').hidden = locked;
@@ -108,7 +109,7 @@
         running: '렌더 중입니다. 이 창을 닫아도 시작할 때 고정한 구도로 계속 렌더합니다.',
         stopping: '렌더를 중지하고 있습니다.',
         cancelled: '렌더를 중지했습니다.',
-        done: '저장 완료\n' + file + '\n\n웹에서 함께 보려면 학교의 외관 공유 허가를 받은 뒤 GPT에 “@Sites 승인한 외관만 ChatGPT Sites에 비공개로 배포해 줘”라고 요청하세요.',
+        done: '저장 완료\n' + (saved || file) + '\n\n웹에서 함께 보려면 학교의 외관 공유 허가를 받은 뒤 GPT에 “@Sites 승인한 외관만 ChatGPT Sites에 비공개로 배포해 줘”라고 요청하세요.',
         error: '렌더에 실패했습니다. 터미널에서 Blender 메시지를 확인하세요.',
         full: '저장 공간을 512MB 이상 확보하세요.',
         missing: 'Blender 4.5 이상을 설치한 뒤 로컬 서버를 다시 실행하세요. 설치 위치가 다르면 BLENDER_PATH에 실행 파일을 지정하세요.'
