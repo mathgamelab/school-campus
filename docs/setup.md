@@ -2,11 +2,11 @@
 
 교사는 [저장소 주소](https://github.com/mathgamelab/school-campus)와 정식 학교명을 알려 주세요. 같은 이름의 학교가 있으면 GPT가 주소를 묻습니다. 다음 작업은 학교를 만들 컴퓨터에서 GPT가 진행합니다.
 
-**제작에는 Blender 4.5 이상이 필요합니다.** 첫 작업에서 학교 건물과 운동장, 도로를 Blender로 만들고 편집 가능한 `campus.blend`를 저장합니다. 이어서 같은 배치로 브라우저에서 볼 수 있는 `index.html`을 만듭니다. Three.js와 WebGL은 화면을 보여 주는 데 쓸 수 있습니다. 학교 모델을 만드는 단계는 생략하지 않습니다.
+**첫 요청에서 학교의 특징을 살린 Blender 원본과 자유 비행이 되는 앱을 함께 만듭니다.** Blender 4.5 이상을 준비하고, 학교 전경과 지도를 바탕으로 건물, 창호와 현관, 운동장, 주변 경관을 다듬습니다. 교사가 받을 파일은 `school/campus.blend`와 `school/index.html`입니다. 화면을 보여 주는 데 Three.js와 WebGL을 쓸 수 있습니다.
 
 ## 1. 전용 폴더에서 시작
 
-교사가 허용한 새 로컬 폴더를 작업 위치로 사용합니다. 설치 승인이 필요한 환경이면 설치하기 전에 승인을 받습니다. 동기화 폴더나 공유 드라이브에 비공개 자료를 두지 않습니다. 아래 명령은 macOS 예시입니다. Windows에서는 `python3` 자리에 `py -3` 또는 설치된 Python 경로를 씁니다. Python 3.9 이상을 권장합니다. 아래 도구는 표준 라이브러리만 사용합니다.
+교사가 허용한 새 로컬 폴더를 작업 위치로 사용합니다. 설치 승인이 필요한 환경이면 설치하기 전에 승인을 받습니다. 동기화 폴더나 공유 드라이브에 비공개 자료를 두지 않습니다. 아래 명령은 macOS 예시입니다. Windows에서는 `python3` 자리에 `py -3` 또는 설치된 Python 경로를 씁니다. Python 3.9 이상을 권장합니다. 저장소의 Blender 설치 도구는 Python 표준 라이브러리를 사용합니다. 제작용 스킬과 MCP는 아래 절차에 따라 별도로 준비합니다.
 
 ```sh
 git clone --depth 1 https://github.com/mathgamelab/school-campus.git kit
@@ -14,7 +14,7 @@ cd kit
 python3 -B tools/setup.py --install
 ```
 
-이미 받은 저장소가 있으면 그대로 확인해 사용합니다. Git이 없으면 공개 저장소에서 **Code → Download ZIP**으로 받거나 GPT가 같은 [원본 압축 파일](https://github.com/mathgamelab/school-campus/archive/refs/heads/main.zip)을 받아 새 폴더에 풉니다. 내려받은 폴더에서 파일을 살핀 뒤 진행하세요. Python이 없으면 학교에서 허용한 [Python 설치 방법](https://www.python.org/downloads/)을 확인하고 설치 권한 범위에서 준비합니다. 원본에 학교별 파일을 추가하거나 개인 자료를 GitHub로 전송하지 않습니다.
+학교마다 별도의 작업 사본을 준비합니다. 아래 명령은 이 학교 전용 도구가 담긴 폴더를 `kit`, 바로 옆의 비공개 결과 폴더를 `school`로 둔 예입니다. 이미 받아 둔 저장소가 있으면 기존 수정 내용을 보존합니다. Git이 없으면 공개 저장소에서 **Code → Download ZIP**으로 받거나 GPT가 같은 [원본 압축 파일](https://github.com/mathgamelab/school-campus/archive/refs/heads/main.zip)을 받아 새 폴더에 풉니다. 내려받은 폴더에서 파일을 살핀 뒤 진행하세요. Python이 없으면 학교에서 허용한 [Python 설치 방법](https://www.python.org/downloads/)을 확인하고 설치 권한 범위에서 준비합니다. 원본에 학교별 파일을 추가하거나 개인 자료를 GitHub로 전송하지 않습니다.
 
 ## 2. Blender 설치 명령이 하는 일
 
@@ -27,6 +27,23 @@ py -3 -B tools/setup.py --install
 - [Blender 공식 배포처](https://download.blender.org/release/Blender4.5/)의 4.5 LTS 목록에서 최신 수정판과 운영체제에 맞는 파일을 찾습니다. 다운로드한 파일의 SHA-256을 공식 목록과 비교합니다. 필요한 여유 공간을 확인합니다.
 - macOS의 사용자 Applications 폴더에는 검증한 앱을 복사합니다. Windows 사용자 폴더의 LocalAppData 아래 SchoolCampus에는 포터블 ZIP을 풉니다. Intel과 Apple Silicon, Windows x64와 ARM64용 파일을 구분합니다. 학교 보안 설정이나 관리자 권한을 변경하지 않습니다.
 - 설치가 제한되거나 로컬 실행 권한이 없을 때는 공개 자료 조사와 아래 배치 파일까지 준비합니다. 설치를 막는 원인과 [공식 설치 안내](https://www.blender.org/releases/4-5/)를 전하고, Blender를 실행할 수 있는 환경에서 이어 갑니다. 웹 화면만 만든 상태로 첫 시안을 마무리하지 않습니다.
+
+### 첫 모델을 만들 때 GPT가 준비할 두 가지 도구
+
+`tools/setup.py --install`은 Blender 본체를 준비합니다. **GPT는 같은 요청 안에서 다음 두 작업도 이어서 진행합니다.** 이미 설치된 도구를 우선 사용하고, 필요한 도구가 없으면 제작 컴퓨터에서 허용된 범위 안에서 설치와 연결을 맡습니다. 교사에게 설치 명령 목록만 전달하고 멈추지 않습니다.
+
+**[Blender Skills](https://github.com/arjun988/blender-skills)**
+
+1. 현재 환경에서 `archviz`, `materials`, `lighting`을 찾습니다. 없으면 원본 저장소의 `.claude/skills`에서 필요한 폴더를 참고 파일과 함께 가져옵니다. 사용하는 제작 도구가 인식하는 스킬 폴더에 기존 파일을 보존하며 설치합니다. 바로 인식하지 못하면 작업 사본의 `SKILL.md`를 직접 읽어 첫 제작에 적용합니다.
+2. `archviz`는 학교의 축척, 외관 비례와 카메라에, `materials`와 `lighting`은 외벽, 창과 채광에 적용합니다. 가까운 수목과 먼 배경에는 `vegetation-artist`와 `lod-pipeline`, 비행 중 건물을 통과하지 않도록 하는 작업에는 `collision-proxy`, 정밀 출력에는 `rendering`을 활용합니다. 각 지침에 나온 수치는 현장 자료와 설치한 Blender 버전에 맞춰 조정합니다.
+
+**[MCP for Blender](https://github.com/ahujasid/mcp-for-blender)**
+
+1. Blender에서 실행할 애드온과 AI가 사용할 MCP 서버가 모두 준비되어 있는지 살핍니다. 이미 연결되어 있으면 재설치하지 않습니다. 처음 설치할 때는 [제작자 설치 안내](https://github.com/ahujasid/mcp-for-blender)에 따라 `uv`를 준비하고 `uvx mcp-for-blender setup`에서 현재 사용하는 클라이언트만 선택합니다. 기존 설정과 프로젝트는 보존합니다.
+2. Blender를 열고 3D 화면에서 N키를 눌러 MCP for Blender 패널을 찾습니다. 서버가 꺼져 있으면 시작합니다. AI에서 장면 정보를 읽어 연결된 파일을 확인합니다. 열려 있는 다른 작업을 닫거나 덮어쓰지 않습니다. 새 학교 작업은 별도 사본에서 진행하고 연결은 로컬로 한정합니다. 학교 자료를 외부 생성 서비스에 보내지 않습니다.
+3. 아래 기본 배치를 만든 뒤 해당 학교의 작업 사본에서 카메라를 운동장과 정문 쪽으로 옮깁니다. MCP로 창호, 현관과 조명을 학교 사진에 맞추고 편집 결과를 저장합니다. 현재 클라이언트가 MCP를 지원하지 않거나 연결할 수 없다면 그 사유를 짧게 알리고 로컬 Blender Python으로 같은 작업을 수행합니다. 도구 연결에 실패해도 모델의 세부 작업과 자유 비행을 생략하지 않습니다.
+
+학교를 둘러볼 사람에게는 스킬과 애드온 설치를 요구하지 않습니다. 로컬 앱의 정밀 출력은 저장한 학교 원본과 Blender로 실행하도록 만듭니다.
 
 ## 3. 학교별 결과 생성
 
@@ -54,17 +71,24 @@ GPT가 확인한 학교명, 전체 도로명주소, 근거에 따라 `kit` 옆�
 ```
 
 ```sh
-python3 -B tools/create.py ../school/site.json ../school/index.html
+python3 -B tools/create.py ../school/site.json ../school/base/index.html
+```
+
+이 명령은 중간 작업 폴더 `school/base`에 기본 모델과 앱을 만듭니다. 새 작업에는 빈 폴더를 사용합니다. **이어서 GPT가 아래 세 작업을 모두 수행합니다.**
+
+1. [첫 모델의 세부 작업](production.md)을 따라 학교별 형상과 재질, 조경, 조명과 카메라를 편집합니다. 부모 폴더에 `school/campus.blend`로 따로 저장합니다.
+2. [화면과 조작 지침](interface.md)에 따라 `school/index.html`에 자유 비행을 구현합니다. 학교별 도구 사본에서 정밀 렌더 버튼이 바로 옆의 완성 원본을 열도록 서버와 카메라 전달 코드를 연결합니다. 기본 생성 명령을 실행한 뒤 GPT가 두 기능을 직접 구현합니다.
+3. 학교별로 수정한 도구가 있는 폴더에서 아래 명령으로 앱을 엽니다. 교사에게 앱 주소와 `school/campus.blend`를 함께 안내합니다.
+
+```sh
 python3 -B tools/setup.py --launch --index ../school/index.html
 ```
 
-첫 명령은 Blender를 백그라운드에서 실행합니다. `school/campus.blend`에 학교 모델을 저장한 뒤 `school/index.html`을 만듭니다. 모델에서 각 건물과 운동장, 도로, 조경을 따로 편집할 수 있습니다. 이때 이미지는 따로 렌더하지 않습니다. 기존 파일이 있으면 새 폴더를 사용하세요.
+기본 주소는 `http://127.0.0.1:8765/`입니다. 같은 주소와 브라우저를 쓰면 기존 사진 기록을 다시 볼 수 있습니다. 포트가 사용 중이면 원인을 확인하고 `python3 -B tools/local_app.py --port 8766 --index ../school/index.html`처럼 다른 포트로 열 수 있습니다. 그 경우 이전 주소의 사진은 자동으로 따라오지 않습니다.
 
-두 번째 명령은 로컬 앱을 열고 대기합니다. 이때 브라우저 주소는 `http://127.0.0.1:8765/`입니다. 같은 주소와 브라우저를 쓰면 기존 사진 기록을 다시 볼 수 있습니다. 포트가 사용 중이면 원인을 확인하고 `python3 -B tools/local_app.py --port 8766 --index ../school/index.html`처럼 다른 포트로 열 수 있습니다. 그 경우 이전 주소의 사진은 자동으로 따라오지 않습니다.
+앱을 종료하려면 실행한 창에서 Ctrl+C를 누릅니다. 렌더가 진행 중이라면 먼저 완료하거나 중지하세요. 다음에 열 때는 마지막 실행 명령만 사용합니다. `--index`를 빼면 가상의 예제 학교가 열립니다. 다른 컴퓨터에서 이미 만든 앱을 다시 열 때는 `--install --launch --index ../school/index.html`을 쓸 수 있습니다.
 
-앱을 종료하려면 실행한 창에서 Ctrl+C를 누릅니다. 렌더가 진행 중이라면 먼저 완료하거나 중지하세요. 다음에 열 때는 두 번째 명령만 사용합니다. `--index`를 빼면 가상의 예제 학교가 열립니다. 다른 컴퓨터에서 이미 만든 앱을 다시 열 때는 `--install --launch --index ../school/index.html`을 쓸 수 있습니다.
-
-학교별 설정과 Blender 제작 코드를 바탕으로 편집 원본과 PNG를 각각 만듭니다. 사진을 등록하거나 `campus.blend`를 직접 편집해도 앱과 PNG는 자동으로 바뀌지 않습니다. [재질 설정](production.md)과 학교별 제작 코드에도 수정한 내용을 반영하세요. 건물의 방향과 형태, 정문, 조경, 도로가 기본 형식보다 복잡하면 GPT가 학교별 앱과 Blender 변환부를 함께 확장하고 다른 학교용 도구와 분리해 보관합니다.
+사진은 등록 후 GPT가 학교 모형을 다듬는 데 참고합니다. Blender의 편집 내용을 저장하면 완성 원본에 연결한 앱에서 다음 정밀 출력에 반영됩니다. 웹 화면에 쓰는 가벼운 모형은 별도로 갱신합니다. 이전에 만든 앱은 기본 배치를 다시 그리는 방식일 수 있으니 학교별 도구에서 실제 출력 경로를 확인합니다.
 
 ### 촬영 지시서를 연결해 다시 열기
 
